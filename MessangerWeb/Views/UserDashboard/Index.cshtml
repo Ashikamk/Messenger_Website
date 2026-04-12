@@ -1,0 +1,4396 @@
+@model MessangerWeb.Models.UserDashboardViewModel
+
+@{
+    ViewData["Title"] = "User Dashboard";
+}
+
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .dashboard-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 50px;
+        background: white;
+        color: darkblue;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 25px;
+        z-index: 1000;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        flex: 1;
+    }
+
+    .welcome-text {
+        flex: 1;
+        text-align: center;
+        font-size: px;
+        font-weight: bold;
+        color: darkblue;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .profile-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        padding: 0;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        width: 30px;
+        height: 30px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+
+        .profile-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+        }
+
+    .profile-btn-image {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .profile-btn-placeholder {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .logout-btn {
+        background: #f56565;
+        color: white;
+        border: 2px solid white;
+        padding: 5px 10px;
+        border-radius: 13px;
+        cursor: pointer;
+        font-size: 9px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .logout-btn:hover {
+            background: white;
+            color: #f56565;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 101, 101, 0.4);
+        }
+
+    .video-call-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+        margin-left: 12px;
+    }
+
+        .video-call-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .video-call-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .incoming-call-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .incoming-call-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 30px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        min-width: 400px;
+        animation: slideUp 0.4s ease;
+    }
+
+    .caller-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        border: 5px solid white;
+        object-fit: cover;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .caller-avatar-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        border: 5px solid white;
+        background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: bold;
+        color: #667eea;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .caller-name {
+        color: white;
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .call-status {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 18px;
+        margin-bottom: 30px;
+    }
+
+    .call-actions {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+    }
+
+    .accept-call-btn, .reject-call-btn {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        font-size: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .file-message {
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 8px;
+        margin: 5px 0;
+        border: 1px solid #e2e8f0;
+    }
+
+    .sent .file-message {
+        background: rgba(255, 255, 255, 0.95);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .file-info {
+        display: flex;
+        align-items: center;
+    }
+
+    .file-icon {
+        font-size: 24px;
+        margin-right: 12px;
+    }
+
+    .file-name {
+        font-weight: 500;
+        margin-bottom: 5px;
+        color: #2d3748;
+        word-break: break-all;
+    }
+
+    .file-download {
+        color: #667eea;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        padding: 4px 8px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 4px;
+    }
+
+        .file-download:hover {
+            text-decoration: underline;
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+    .accept-call-btn {
+        background: #48bb78;
+        color: white;
+    }
+
+        .accept-call-btn:hover {
+            background: #38a169;
+            transform: scale(1.1);
+        }
+
+    .reject-call-btn {
+        background: #f56565;
+        color: white;
+    }
+
+        .reject-call-btn:hover {
+            background: #e53e3e;
+            transform: scale(1.1);
+        }
+
+    .video-call-interface {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: #1a1a1a;
+    }
+
+    .video-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    #remoteVideo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: #000;
+    }
+
+    #localVideo {
+        position: absolute;
+        bottom: 100px;
+        right: 30px;
+        width: 250px;
+        height: 180px;
+        border-radius: 15px;
+        object-fit: cover;
+        border: 3px solid white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        background: #2d3748;
+    }
+
+    .message-delete-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(0,0,0,0.5);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        z-index: 10;
+        transition: all 0.3s ease;
+    }
+
+        .message-delete-btn:hover {
+            background: #f56565;
+            transform: scale(1.1);
+        }
+
+    .message:hover .message-delete-btn {
+        display: flex;
+    }
+
+    .message-options-menu {
+        position: absolute;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        z-index: 1000;
+        min-width: 120px;
+        padding: 5px 0;
+        backdrop-filter: blur(10px);
+        animation: fadeIn 0.2s ease;
+    }
+
+    .message-option {
+        padding: 10px 15px;
+        cursor: pointer;
+        color: #4a5568;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .message-option:hover {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            color: #2d3748;
+        }
+
+        .message-option.delete {
+            color: #f56565;
+        }
+
+            .message-option.delete:hover {
+                background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+                color: #c53030;
+            }
+
+    .video-controls {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 20px;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 15px 30px;
+        border-radius: 50px;
+        backdrop-filter: blur(10px);
+    }
+
+    .control-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        font-size: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        color: white;
+    }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .control-btn.mute-audio {
+            background: #4299e1;
+        }
+
+    .message {
+        position: relative;
+    }
+
+    .message-delete-btn {
+        opacity: 0;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        transform: scale(0.8);
+    }
+
+    .message:hover .message-delete-btn {
+        opacity: 1;
+        transform: scale(1);
+        display: flex !important;
+    }
+
+    .message-delete-btn:hover {
+        background: #f56565 !important;
+        transform: scale(1.1) !important;
+        box-shadow: 0 2px 8px rgba(245, 101, 101, 0.4);
+    }
+
+    .image-message-container {
+        position: relative;
+        display: inline-block;
+    }
+
+    .message-options-menu {
+        animation: fadeIn 0.2s ease-out;
+        border: 1px solid rgba(102, 126, 234, 0.2) !important;
+        backdrop-filter: blur(10px) !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+    }
+
+    .message-option {
+        font-size: 14px !important;
+        padding: 10px 20px !important;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+        .message-option:last-child {
+            border-bottom: none;
+        }
+
+        .message-option:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(102, 126, 234, 0.05) 100%) !important;
+        }
+
+        .message-option.delete:hover {
+            background: linear-gradient(135deg, rgba(245, 101, 101, 0.1) 0%, rgba(245, 101, 101, 0.05) 100%) !important;
+        }
+
+    .control-btn.mute-audio.active {
+        background: #2c5282;
+    }
+
+    .control-btn.mute-video {
+        background: #48bb78;
+    }
+
+        .control-btn.mute-video.active {
+            background: #2f855a;
+        }
+
+    .control-btn.share-screen {
+        background: #ed8936;
+    }
+
+        .control-btn.share-screen.active {
+            background: #c05621;
+        }
+
+    .control-btn.end-call {
+        background: #f56565;
+        width: 70px;
+        height: 70px;
+    }
+
+        .control-btn.end-call:hover {
+            background: #c53030;
+        }
+
+    .call-timer {
+        position: absolute;
+        top: 30px;
+        left: 30px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-size: 18px;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+    }
+
+    .call-status-indicator {
+        position: absolute;
+        top: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-size: 16px;
+        backdrop-filter: blur(10px);
+    }
+
+    .ringing {
+        animation: pulse 1s infinite;
+    }
+
+    .no-video-placeholder {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: white;
+    }
+
+    .no-video-avatar {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 60px;
+        font-weight: bold;
+    }
+
+    .no-video-name {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(102, 126, 234, 0.15);
+        backdrop-filter: blur(10px);
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+        margin: 5% auto;
+        padding: 0;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+        animation: modalSlideIn 0.3s ease-out;
+        overflow: hidden;
+        max-height: 90vh;
+        overflow-y: auto;
+        border: 2px solid rgba(102, 126, 234, 0.2);
+    }
+
+    .modal-header {
+        padding: 20px 25px;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+    .close-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: white;
+        padding: 0;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+    .modal-body {
+        padding: 30px;
+        background: white;
+    }
+
+    .profile-image-section {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .profile-image-container {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+
+    .profile-image-preview, .group-image-preview {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #667eea;
+        background: #f7fafc;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .profile-image-placeholder, .group-image-placeholder {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: bold;
+        border: 4px solid #667eea;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .change-photo-btn {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: 2px solid white;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .typing-indicator {
+        padding: 10px 15px;
+        background: #edf2f7;
+        border-radius: 18px;
+        margin: 10px 20px;
+        display: none;
+        font-style: italic;
+        color: #718096;
+        font-size: 14px;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .online-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        border: 2px solid white;
+        z-index: 2;
+    }
+
+    .unread-dot {
+        animation: notificationPulse 2s infinite;
+    }
+
+    .group-call-participants {
+        position: absolute;
+        top: 80px;
+        left: 30px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+        max-width: 300px;
+    }
+
+    .participant-list {
+        margin-top: 8px;
+        max-height: 150px;
+        overflow-y: auto;
+    }
+
+    .participant-item {
+        display: flex;
+        align-items: center;
+        padding: 4px 0;
+        font-size: 12px;
+    }
+
+    .chat-messages {
+        scroll-behavior: smooth;
+        overflow-anchor: none;
+    }
+
+    .message:last-child {
+        overflow-anchor: auto;
+    }
+
+    .participant-status {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+
+    #remoteVideo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: #000;
+        transform: scaleX(-1);
+    }
+
+    #localVideo {
+        position: absolute;
+        bottom: 100px;
+        right: 30px;
+        width: 250px;
+        height: 180px;
+        border-radius: 15px;
+        object-fit: cover;
+        border: 3px solid white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        background: #2d3748;
+        transform: scaleX(-1);
+    }
+
+    .video-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .audio-level {
+        position: absolute;
+        bottom: 180px;
+        right: 40px;
+        width: 20px;
+        height: 60px;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .audio-level-fill {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background: #48bb78;
+        transition: height 0.1s;
+    }
+
+    .participant-status.connected {
+        background: #48bb78;
+    }
+
+    .participant-status.disconnected {
+        background: #f56565;
+    }
+
+    .participant-status.pending {
+        background: #ed8936;
+    }
+
+    .change-photo-btn:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        transform: scale(1.15);
+    }
+
+    .file-input {
+        display: none;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #5a67d8;
+        font-size: 16px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #cbd5e0;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+        background: #f7fafc;
+    }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+    .message-sender {
+        font-weight: bold;
+        margin-bottom: 5px;
+        font-size: 12px;
+        color: #5a67d8;
+        text-transform: capitalize;
+        text-align: left;
+    }
+
+    .received-sender {
+        color: #5a67d8;
+        text-align: left;
+    }
+
+    .sent-sender {
+        color: rgba(255, 255, 255, 0.9);
+        text-align: left;
+    }
+
+    .sent .message-sender {
+        color: rgba(255, 255, 255, 0.9);
+        text-align: left;
+    }
+
+    .modal-footer {
+        padding: 20px 25px;
+        border-top: 2px solid rgba(102, 126, 234, 0.2);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        background: #f7fafc;
+    }
+
+    .save-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        min-width: 120px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .save-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+    .cancel-btn {
+        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+        color: #4a5568;
+        border: 2px solid #cbd5e0;
+        padding: 12px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        min-width: 120px;
+    }
+
+        .cancel-btn:hover {
+            background: white;
+            border-color: #667eea;
+            color: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+
+    .error-message {
+        color: #f56565;
+        font-size: 14px;
+        margin-top: 8px;
+        display: none;
+        font-weight: 500;
+    }
+
+    .success-message {
+        color: #48bb78;
+        font-size: 14px;
+        margin-top: 8px;
+        display: none;
+        font-weight: 500;
+    }
+
+    .no-users {
+        text-align: center;
+        color: #667eea;
+        font-style: italic;
+        padding: 20px;
+        display: flex !important;
+        justify-content: center;
+        align-items: center;
+        background: #f7fafc;
+        border-radius: 8px;
+        margin: 10px 20px;
+        font-size: 16px;
+    }
+
+    #noResultsMessage {
+        text-align: center;
+        color: #667eea;
+        font-style: italic;
+        padding: 30px 20px;
+        background: #f7fafc;
+        border-radius: 8px;
+        margin: 10px 20px;
+        font-size: 16px;
+        border: 2px dashed #cbd5e0;
+    }
+
+    .members-list {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 2px solid #cbd5e0;
+        border-radius: 12px;
+        padding: 10px;
+        background: #f7fafc;
+    }
+
+    .member-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        background: white;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+    }
+
+        .member-item:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+        }
+
+    .member-checkbox {
+        margin-right: 12px;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #667eea;
+    }
+
+    .member-photo {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 12px;
+        border: 2px solid #cbd5e0;
+    }
+
+    .member-default-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 12px;
+        font-size: 12px;
+    }
+
+    .member-name {
+        font-weight: 500;
+        color: #4a5568;
+        flex: 1;
+    }
+
+    .dashboard-container {
+        position: absolute;
+        top: 55px;
+        left: 0;
+        width: 100%;
+        height: calc(100vh - 65px);
+        display: flex;
+        background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+        overflow: hidden;
+    }
+
+    .user-list-section {
+        width: 350px;
+        background: white;
+        border-right: 3px solid #cbd5e0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 2px 0 10px rgba(102, 126, 234, 0.1);
+    }
+
+    .user-list-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 15px;
+        color: #fff;
+    }
+
+    .user-list-title {
+        font-weight: 700;
+        font-size: 30px;
+        margin-bottom: 10px;
+        letter-spacing: 2px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .chat-filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .filter-btn, .create-group-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        font-size: 11px;
+    }
+
+        .filter-btn:hover, .create-group-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+        }
+
+        .filter-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+        }
+
+    .create-group-btn {
+        background: hotpink;
+        color: white;
+        width: 110px;
+        font-size: 11px;
+        font-weight: bolder;
+        height: 38px;
+        border-color: white;
+        font-weight: 700;
+    }
+
+        .create-group-btn:hover {
+            background: pink;
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+    .user-list {
+        margin-top: 20px;
+        flex: 1;
+        padding: 0 20px 20px 20px;
+        overflow-y: auto;
+    }
+
+        .user-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+    .user-item {
+        display: flex;
+        align-items: center;
+        background: #f7fafc;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin-bottom: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        min-height: 40px;
+    }
+
+        .user-item:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .user-item.active {
+            background: linear-gradient(135deg, #c3dafe 0%, #e9d8fd 100%);
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+            .user-item.active .user-name {
+                position: relative;
+                z-index: 1;
+                flex: 1;
+                color: #5a67d8;
+                font-weight: 600;
+            }
+
+            .user-item.active .unread-dot {
+                background: #667eea;
+            }
+
+    .user-photo {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        position: relative;
+        z-index: 1;
+        object-fit: cover;
+        margin-right: 12px;
+        border: 2px solid #cbd5e0;
+    }
+
+    .user-name {
+        font-weight: 500;
+        color: #4a5568;
+        font-size: 14px;
+        flex: 1;
+    }
+
+    .default-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        z-index: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 12px;
+        font-size: 13px;
+    }
+
+    .no-users {
+        text-align: center;
+        color: #667eea;
+        font-style: italic;
+        padding: 20px;
+    }
+
+    .unread-dot {
+        width: 12px;
+        height: 12px;
+        background: #f56565;
+        border-radius: 50%;
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        animation: pulse 2s infinite;
+        box-shadow: 0 0 8px rgba(245, 101, 101, 0.5);
+    }
+
+    .chat-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: white;
+    }
+
+    .chat-header {
+        padding: 12px 16px;
+        border-bottom: 3px solid #cbd5e0;
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .chat-header-user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .chat-header-photo {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #667eea;
+    }
+
+    .chat-header-default-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .chat-header-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-header-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+
+    .chat-messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: linear-gradient(135deg, #f7fafc 0%, #ffffff 100%);
+    }
+
+    .date-divider {
+        text-align: center;
+        margin: 20px 0;
+        position: relative;
+    }
+
+    .date-divider-text {
+        background: linear-gradient(135deg, #cbd5e0 0%, #e2e8f0 100%);
+        padding: 5px 15px;
+        border-radius: 15px;
+        color: #4a5568;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .message {
+        margin-bottom: 15px;
+        display: flex;
+    }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+    .message-bubble {
+        max-width: 50%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        position: relative;
+        text-align: left;
+    }
+
+    .sent .message-bubble {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .received .message-bubble {
+        background: #edf2f7;
+        color: #2d3748;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .message-time {
+        font-size: 12px;
+        color: #4a5568;
+        margin-top: 5px;
+    }
+
+    .sent .message-time {
+        text-align: right;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .chat-input-container {
+        padding: 10px 16px;
+        background: #f7fafc;
+        border-top: 2px solid #cbd5e0;
+    }
+
+    .message-bar {
+        display: flex;
+        align-items: flex-end;
+        background: white;
+        border-radius: 12px;
+        padding: 1px 4px;
+        border: 2px solid #cbd5e0;
+        gap: 1px;
+    }
+
+    .send-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        width: 30px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        font-size: 13px;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+        .send-btn:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: scale(1.1);
+        }
+
+        .send-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+    .action-btn {
+        background: none;
+        border: none;
+        padding: 6px;
+        border-radius: 50%;
+        cursor: pointer;
+        color: #667eea;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        font-size: 16px;
+    }
+
+        .action-btn:hover {
+            background: #edf2f7;
+        }
+
+    .group-management-buttons {
+        display: flex;
+        gap: 10px;
+        margin-left: auto;
+    }
+
+    .group-management-btn {
+        background: #4299e1;
+        color: white;
+        border: 2px solid #667eea;
+        padding: 6px 14px;
+        border-radius: 18px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .group-management-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+    .remove-member-btn {
+        background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
+        color: white;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 15px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+        .remove-member-btn:hover {
+            background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
+            box-shadow: 0 2px 8px rgba(245, 101, 101, 0.3);
+        }
+
+    .edit-group-image-preview, .edit-group-image-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 3px solid #667eea;
+        box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .edit-group-image-preview {
+        object-fit: cover;
+        background: #f7fafc;
+    }
+
+    .edit-group-image-placeholder {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: bold;
+    }
+
+    .edit-group-change-photo-btn {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: 2px solid white;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        box-shadow: 0 3px 10px rgba(102, 126, 234, 0.4);
+    }
+
+        .edit-group-change-photo-btn:hover {
+            transform: scale(1.1);
+        }
+
+    .available-members-list {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 2px solid #cbd5e0;
+        border-radius: 12px;
+        padding: 10px;
+        background: #f7fafc;
+    }
+
+    .available-member-item {
+        display: flex;
+        align-items: center;
+        padding: 8px;
+        border-radius: 8px;
+        margin-bottom: 5px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+    }
+
+        .available-member-item:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .available-member-item.selected {
+            background: linear-gradient(135deg, #edf2f7 0%, #e9d8fd 100%);
+            border: 2px solid #667eea;
+        }
+
+    .member-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 12px;
+        object-fit: cover;
+        border: 2px solid #cbd5e0;
+    }
+
+    .member-info {
+        flex: 1;
+    }
+
+    .member-email {
+        font-size: 12px;
+        color: #718096;
+    }
+
+    .no-members-message {
+        text-align: center;
+        color: #667eea;
+        font-style: italic;
+        padding: 20px;
+    }
+
+    .no-chat-selected {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        color: #667eea;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .no-messages {
+        text-align: center;
+        color: #667eea;
+        font-style: italic;
+        padding: 20px;
+    }
+
+    .editor-toolbar {
+        display: none;
+        gap: 4px;
+        margin-bottom: 8px;
+        padding: 6px 8px;
+        background: white;
+        border-radius: 12px;
+        border: 2px solid #cbd5e0;
+        flex-wrap: wrap;
+    }
+
+        .editor-toolbar.active {
+            display: flex;
+        }
+
+    .toolbar-btn {
+        background: none;
+        border: none;
+        padding: 4px 6px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        min-width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #667eea;
+        transition: all 0.2s;
+    }
+
+        .toolbar-btn:hover {
+            background: #edf2f7;
+        }
+
+        .toolbar-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+    .font-family-select, .font-size-select {
+        padding: 2px 4px;
+        border: 1px solid #cbd5e0;
+        border-radius: 6px;
+        background: white;
+        font-size: 11px;
+        color: #667eea;
+    }
+
+    .color-picker {
+        width: 28px;
+        height: 28px;
+        padding: 1px;
+        border: 1px solid #cbd5e0;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .toolbar-separator {
+        width: 1px;
+        background: #cbd5e0;
+        margin: 0 4px;
+        height: 20px;
+        align-self: center;
+    }
+
+    .color-picker-container {
+        display: flex;
+        gap: 2px;
+    }
+
+    .rich-text-message {
+        line-height: 1.4;
+        text-align: left;
+    }
+
+        .rich-text-message strong {
+            font-weight: bold;
+        }
+
+        .rich-text-message em {
+            font-style: italic;
+        }
+
+        .rich-text-message u {
+            text-decoration: underline;
+        }
+
+        .rich-text-message s {
+            text-decoration: line-through;
+        }
+
+    .image-message {
+        max-width: 100%;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+        .image-message img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+        }
+
+        .image-message:hover img {
+            transform: scale(1.02);
+        }
+
+    .image-modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(102, 126, 234, 0.15);
+        backdrop-filter: blur(15px);
+    }
+
+    .image-modal-content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .image-modal-img {
+        max-width: 90%;
+        max-height: 90%;
+        object-fit: contain;
+        border-radius: 12px;
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        animation: zoomIn 0.3s ease;
+        border: 3px solid #667eea;
+    }
+
+    .image-modal-close {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        color: #667eea;
+        background: white;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        z-index: 2001;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+        .image-modal-close:hover {
+            background: #667eea;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+    .message-input-wrapper {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 40px;
+    }
+
+    .message-input {
+        border: none;
+        outline: none;
+        resize: none;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 15px;
+        line-height: 1.4;
+        padding: 8px 0;
+        background: transparent;
+        width: 100%;
+        max-height: 120px;
+        min-height: 24px;
+        color: #2d3748;
+    }
+
+        .message-input[contenteditable=true]:empty:before {
+            content: attr(placeholder);
+            color: #a0aec0;
+            pointer-events: none;
+        }
+
+    .message-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .emoji-picker {
+        position: absolute;
+        bottom: 60px;
+        right: 80px;
+        background: white;
+        border: 2px solid #cbd5e0;
+        border-radius: 12px;
+        padding: 10px;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        z-index: 1000;
+        max-height: 200px;
+        overflow-y: auto;
+        display: none;
+    }
+
+    .emoji-grid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 5px;
+    }
+
+    .emoji {
+        padding: 5px;
+        cursor: pointer;
+        border-radius: 6px;
+        text-align: center;
+        font-size: 16px;
+        transition: all 0.2s;
+    }
+
+        .emoji:hover {
+            background: #edf2f7;
+            transform: scale(1.2);
+        }
+
+    .file-preview {
+        margin-top: 8px;
+        padding: 8px 12px;
+        background: #edf2f7;
+        border-radius: 8px;
+        border: 1px solid #cbd5e0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .file-preview-name {
+        font-size: 14px;
+        color: #2d3748;
+        font-weight: 500;
+    }
+
+    .remove-file {
+        color: #f56565;
+        cursor: pointer;
+        margin-left: 10px;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+        .remove-file:hover {
+            color: #c53030;
+        }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f7fafc;
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+    .members-modal .modal-content {
+        max-width: 400px;
+    }
+
+    .members-list-container {
+        max-height: 400px;
+        overflow-y: auto;
+        background: #f7fafc;
+        border-radius: 12px;
+        padding: 10px;
+    }
+
+    .add-members-modal .modal-content {
+        max-width: 500px;
+    }
+
+    .edit-group-modal .modal-content {
+        max-width: 500px;
+    }
+
+    .edit-group-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .edit-group-image-section {
+        text-align: center;
+    }
+
+    .edit-group-image-container {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+
+    .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .sent .file-message .file-name {
+        color: #2d3748;
+    }
+
+    .sent .file-message {
+        background: rgba(255, 255, 255, 0.95);
+    }
+
+    .sent .file-download {
+        color: #667eea;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translate(-50%, -40%);
+        }
+
+        to {
+            opacity: 1;
+            transform: translate(-50%, -50%);
+        }
+    }
+
+    @@keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes zoomIn {
+        from {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: translateY(-50%) scale(1);
+        }
+
+        50% {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        100% {
+            transform: translateY(-50%) scale(1);
+        }
+    }
+</style>
+
+<div class="dashboard-header">
+    <div class="header-left">
+        <div class="welcome-text">
+            @* Welcome @Model.FullName ! *@
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="profile-btn" onclick="openProfileModal()" title="Edit Profile">
+            @if (!string.IsNullOrEmpty(Model.UserPhotoBase64))
+            {
+                <img src="data:image/jpeg;base64,@Model.UserPhotoBase64" alt="Profile" class="profile-btn-image" />
+            }
+            else
+            {
+                <div class="profile-btn-placeholder">@Model.FullName[0]</div>
+            }
+        </button>
+        <form asp-action="Logout" method="post">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+</div>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Profile</h3>
+            <button class="close-btn" onclick="closeProfileModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="profile-image-section">
+                <div class="profile-image-container">
+                    @if (!string.IsNullOrEmpty(Model.UserPhotoBase64))
+                    {
+                        <img id="profileImagePreview" src="data:image/jpeg;base64,@Model.UserPhotoBase64" alt="Profile" class="profile-image-preview" />
+                    }
+                    else
+                    {
+                        <div id="profileImagePreview" class="profile-image-placeholder">@Model.FullName[0]</div>
+                    }
+                    <button class="change-photo-btn" onclick="document.getElementById('profileImageInput').click()">📷</button>
+                    <input type="file" id="profileImageInput" class="file-input" accept="image/*" onchange="previewProfileImage(this)">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="firstName">First Name</label>
+                <input type="text" id="firstName" class="form-input" value="@Model.FullName.Split(' ')[0]" placeholder="Enter first name">
+                <div id="firstNameError" class="error-message"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="lastName">Last Name</label>
+                <input type="text" id="lastName" class="form-input" value="@(Model.FullName.Split(' ').Length > 1 ? Model.FullName.Split(' ')[1] : "")" placeholder="Enter last name">
+                <div id="lastNameError" class="error-message"></div>
+            </div>
+            <div id="profileSuccess" class="success-message"></div>
+            <div id="profileError" class="error-message"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="cancel-btn" onclick="closeProfileModal()">Cancel</button>
+            <button class="save-btn" onclick="updateProfile()" id="saveProfileBtn">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- Create Group Modal -->
+<div id="createGroupModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Create New Group</h3>
+            <button class="close-btn" onclick="closeCreateGroupModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="profile-image-section">
+                <div class="profile-image-container">
+                    <div id="groupImagePreview" class="group-image-placeholder">👥</div>
+                    <button class="change-photo-btn" onclick="document.getElementById('groupImageInput').click()">📷</button>
+                    <input type="file" id="groupImageInput" class="file-input" accept="image/*" onchange="previewGroupImage(this)">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="groupName">Group Name</label>
+                <input type="text" id="groupName" class="form-input" placeholder="Enter group name">
+                <div id="groupNameError" class="error-message"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Select Members</label>
+                <div class="members-list" id="membersList">
+                    @if (Model.Users != null && Model.Users.Count > 0)
+                    {
+                        foreach (var user in Model.Users)
+                        {
+                            <div class="member-item">
+                                <input type="checkbox" class="member-checkbox" value="@user.Email" id="member_@user.UserId">
+                                @if (!string.IsNullOrEmpty(user.PhotoBase64))
+                                {
+                                    <img src="data:image/jpeg;base64,@user.PhotoBase64" alt="@user.FullName" class="member-photo" />
+                                }
+                                else
+                                {
+                                    <div class="member-default-avatar">@user.FirstName[0]@user.LastName[0]</div>
+                                }
+                                <label for="member_@user.UserId" class="member-name" style="cursor: pointer;">@user.FirstName @user.LastName</label>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="no-users">No users available</div>
+                    }
+                </div>
+                <div id="membersError" class="error-message"></div>
+            </div>
+            <div id="groupSuccess" class="success-message"></div>
+            <div id="groupError" class="error-message"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="cancel-btn" onclick="closeCreateGroupModal()">Cancel</button>
+            <button class="save-btn" onclick="createGroupSubmit()" id="createGroupBtn">Create Group</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Group Modal -->
+<div id="editGroupModal" class="modal edit-group-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Group</h3>
+            <button class="close-btn" onclick="closeEditGroupModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="edit-group-form">
+                <div class="edit-group-image-section">
+                    <div class="edit-group-image-container">
+                        <div id="editGroupImagePreview" class="edit-group-image-placeholder">👥</div>
+                        <button class="edit-group-change-photo-btn" onclick="document.getElementById('editGroupImageInput').click()">📷</button>
+                        <input type="file" id="editGroupImageInput" class="file-input" accept="image/*" onchange="previewEditGroupImage(this)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editGroupName">Group Name</label>
+                    <input type="text" id="editGroupName" class="form-input" placeholder="Enter group name">
+                    <div id="editGroupNameError" class="error-message"></div>
+                </div>
+                <div id="editGroupSuccess" class="success-message"></div>
+                <div id="editGroupError" class="error-message"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="cancel-btn" onclick="closeEditGroupModal()">Cancel</button>
+            <button class="save-btn" onclick="updateGroup()" id="updateGroupBtn">Update Group</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Members Modal -->
+<div id="viewMembersModal" class="modal members-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Group Members</h3>
+            <button class="close-btn" onclick="closeViewMembersModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="members-list-container" id="viewMembersList"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="cancel-btn" onclick="closeViewMembersModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Members Modal -->
+<div id="addMembersModal" class="modal add-members-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add Members to Group</h3>
+            <button class="close-btn" onclick="closeAddMembersModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Available Users</label>
+                <div class="available-members-list" id="availableMembersList"></div>
+                <div id="addMembersError" class="error-message"></div>
+            </div>
+            <div id="addMembersSuccess" class="success-message"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="cancel-btn" onclick="closeAddMembersModal()">Cancel</button>
+            <button class="save-btn" onclick="addMembersToGroup()" id="addMembersBtn">Add Selected Members</button>
+        </div>
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal" class="image-modal">
+    <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
+    <div class="image-modal-content">
+        <img id="expandedImage" class="image-modal-img" src="" alt="Expanded image">
+    </div>
+</div>
+
+<!-- Video Call Interface -->
+<div id="videoCallInterface" class="video-call-interface">
+    <div class="video-container">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <video id="localVideo" autoplay playsinline muted></video>
+        <div id="remoteNoVideoPlaceholder" class="no-video-placeholder" style="display: block;">
+            <div class="no-video-avatar"><span id="remoteUserInitials">U</span></div>
+            <div class="no-video-name" id="remoteUserName">User</div>
+            <div class="call-status">Video is off</div>
+        </div>
+        <div id="groupCallParticipants" class="group-call-participants" style="display: none;">
+            <div>Group Call Participants</div>
+            <div id="participantList" class="participant-list"></div>
+        </div>
+        <div id="callTimer" class="call-timer">00:00</div>
+        <div id="callStatus" class="call-status-indicator" style="display: none;">Calling...</div>
+        <div class="video-controls">
+            <button id="muteAudioBtn" class="control-btn mute-audio" onclick="toggleAudio()">🎤</button>
+            <button id="muteVideoBtn" class="control-btn mute-video" onclick="toggleVideo()">📹</button>
+            <button id="shareScreenBtn" class="control-btn share-screen" onclick="toggleScreenShare()">🖥️</button>
+            <button class="control-btn end-call" onclick="endVideoCall()">📞</button>
+        </div>
+    </div>
+</div>
+
+<!-- Incoming Call Modal -->
+<div id="incomingCallModal" class="incoming-call-modal">
+    <div class="incoming-call-container">
+        <div id="callerAvatarContainer" class="caller-avatar-placeholder"></div>
+        <div class="caller-name" id="callerName">Caller</div>
+        <div class="call-status">Incoming Video Call...</div>
+        <div class="call-actions">
+            <button class="accept-call-btn" onclick="acceptIncomingCall()">📞</button>
+            <button class="reject-call-btn" onclick="rejectIncomingCall()">📵</button>
+        </div>
+    </div>
+</div>
+
+<audio id="ringtone" loop>
+    <source src="/sounds/ringtone.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Dashboard Container -->
+<div class="dashboard-container">
+    <div class="user-list-section">
+        <div class="user-list-header">
+            <div class="user-list-title">CHATS</div>
+            <div class="chat-filter-bar">
+                <button class="filter-btn active" onclick="setFilter('all')">All</button>
+                <button class="filter-btn" onclick="setFilter('person')">Person</button>
+                <button class="filter-btn" onclick="setFilter('group')">Groups</button>
+                <button class="create-group-btn" onclick="openCreateGroupModal()">+ Create Group</button>
+            </div>
+        </div>
+        <div class="user-list">
+            <ul id="userList">
+                @if (Model.CombinedChats != null && Model.CombinedChats.Count > 0)
+                {
+                    foreach (var chat in Model.CombinedChats)
+                    {
+                        var isGroup = chat.ChatType == "group";
+                        <li class="user-item @(chat.IsSelected ? "active" : "")"
+                            data-user-id="@(isGroup ? "" : chat.ChatId)"
+                            data-group-id="@(isGroup? chat.ChatId: "")"
+                            data-user-name="@chat.ChatName"
+                            data-group-name="@chat.ChatName"
+                            data-is-group="@isGroup.ToString().ToLower()"
+                            data-last-message-time="@chat.LastTime.ToString("yyyy-MM-ddTHH:mm:ss")"
+                            onclick="@(isGroup ? $"selectGroup('{chat.ChatId}', '{chat.ChatName}', '{chat.PhotoBase64}')"
+                                     : $"selectUser('{chat.ChatId}', '{chat.ChatName}', '{chat.PhotoBase64}')")">
+                            @if (isGroup)
+                            {
+                                <div class="default-avatar">
+                                    @(chat.ChatName.Length > 0 ? chat.ChatName.Substring(0, 1) : "G")
+                                </div>
+                            }
+                            else
+                            {
+                                @if (!string.IsNullOrEmpty(chat.PhotoBase64))
+                                {
+                                    <img src="data:image/jpeg;base64,@chat.PhotoBase64" alt="@chat.ChatName" class="user-photo" />
+                                }
+                                else
+                                {
+                                    <div class="default-avatar">
+                                        @(chat.ChatName.Length >= 2 ? chat.ChatName.Substring(0, 2) : (chat.ChatName.Length > 0 ? chat.ChatName.Substring(0, 1) : "U"))
+                                    </div>
+                                }
+                            }
+                            <span class="user-name">@chat.ChatName</span>
+                            @if (chat.UnreadCount > 0)
+                            {
+                                <div class="unread-dot" title="@chat.UnreadCount unread messages"></div>
+                            }
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li class="no-users">No chats available</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="chat-section" id="chatSection">
+        <div class="chat-header" id="chatHeader" style="display: none;">
+            <div class="chat-header-user-info">
+                <div id="chatHeaderPhoto" class="chat-header-default-avatar" onclick="handleChatHeaderClick()" style="cursor: pointer;"></div>
+                <div class="chat-header-text">
+                    <h4 class="chat-header-name" id="chatHeaderName" onclick="handleChatHeaderClick()" style="cursor: pointer;">Loading...</h4>
+                </div>
+            </div>
+            <div class="group-management-buttons" id="groupManagementButtons" style="display: none;">
+                <button class="group-management-btn" onclick="openViewMembersModal()" style="background-color:#4299e1">View Members</button>
+                <button class="group-management-btn" style="background-color:#48bb78" onclick="openAddMembersModal()">Add Members</button>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages" style="display: none;"></div>
+
+        <div class="chat-input-container" id="chatInputContainer" style="display: none;">
+            <div id="editorToolbar" class="editor-toolbar">
+                <select class="font-family-select" onchange="formatText('fontName', this.value)">
+                    <option value="Arial">Arial</option>
+                    <option value="Helvetica">Helvetica</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Georgia">Georgia</option>
+                </select>
+                <select class="font-size-select" onchange="formatText('fontSize', this.value)">
+                    <option value="1">Small</option>
+                    <option value="3" selected>Normal</option>
+                    <option value="5">Large</option>
+                    <option value="7">Huge</option>
+                </select>
+                <div class="toolbar-separator"></div>
+                <button class="toolbar-btn" onclick="formatText('bold')" title="Bold"><strong>B</strong></button>
+                <button class="toolbar-btn" onclick="formatText('italic')" title="Italic"><em>I</em></button>
+                <button class="toolbar-btn" onclick="formatText('underline')" title="Underline"><u>U</u></button>
+                <button class="toolbar-btn" onclick="formatText('strikeThrough')" title="Strikethrough"><s>S</s></button>
+                <div class="toolbar-separator"></div>
+                <div class="color-picker-container">
+                    <input type="color" class="color-picker" id="textColorPicker" onchange="formatText('foreColor', this.value)" title="Text Color" value="#000000">
+                    <input type="color" class="color-picker" id="bgColorPicker" onchange="formatText('hiliteColor', this.value)" title="Background Color" value="#ffffff">
+                </div>
+                <div class="toolbar-separator"></div>
+                <button class="toolbar-btn" onclick="formatText('removeFormat')" title="Clear Formatting">❌</button>
+            </div>
+
+            <div class="message-bar">
+                <div class="message-actions">
+                    <button class="action-btn" onclick="toggleEmojiPicker()">😊</button>
+                    <button class="action-btn" onclick="document.getElementById('fileInput').click()">📎</button>
+                    <button class="action-btn" onclick="toggleEditor()" id="editorBtn" title="Text formatting">✎</button>
+                    <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect(this)">
+                </div>
+                <div class="message-input-wrapper">
+                    <div id="messageInput" class="message-input" contenteditable="true" placeholder="Type a message..."></div>
+                    <div id="filePreview" class="file-preview" style="display: none;">
+                        <span id="fileName" class="file-preview-name"></span>
+                        <span class="remove-file" onclick="removeFile()">✕</span>
+                    </div>
+                </div>
+                <div class="message-actions">
+                    <button id="sendBtn" class="send-btn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+            <div id="emojiPicker" class="emoji-picker">
+                <div id="emojiGrid" class="emoji-grid"></div>
+            </div>
+        </div>
+
+        <div class="no-chat-selected" id="noChatSelected">
+            Select a user or group to start chatting
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js"></script>
+    <script>
+        // ========================================
+        // GLOBAL VARIABLES
+        // ========================================
+        let currentReceiverId = '@(Model.SelectedUser?.UserId ?? Model.SelectedGroup?.GroupId.ToString())';
+        let currentReceiverType = '@(Model.SelectedUser != null ? "user" : (Model.SelectedGroup != null ? "group" : ""))';
+        let selectedFile = null;
+        let isEditorActive = false;
+        let isEmojiPickerActive = false;
+        let shouldAutoScroll = true;
+        let profileImageFile = null;
+        let groupImageFile = null;
+        let currentFilter = 'all';
+        let editGroupImageFile = null;
+        let selectedMembersToAdd = [];
+        let unreadMessages = {};
+        let isFirstLoad = true;
+        let isMarkingAsRead = false;
+        let autoRefreshInterval;
+        let signalRConnection = null; // ← ADDED: global reference
+
+        // Video Call Variables
+        let videoCallConnection = null;
+        let localStream = null;
+        let remoteStream = null;
+        let currentCallId = null;
+        let incomingCallData = null;
+        let callTimer = null;
+        let callStartTime = null;
+        let isAudioMuted = false;
+        let isVideoMuted = false;
+        let isScreenSharing = false;
+        let screenStream = null;
+        let videoCallHub = null;
+
+        const rtcConfiguration = {
+            iceServers: [
+                { urls: ['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302'] },
+                { urls: 'stun:stun.stunprotocol.org:3478' }
+            ],
+            iceCandidatePoolSize: 10,
+            iceTransportPolicy: 'all',
+            bundlePolicy: 'max-bundle',
+            rtcpMuxPolicy: 'require'
+        };
+
+        const emojis = ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕'];
+
+        // ========================================
+        // INITIALIZATION
+        // ========================================
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('=== PAGE LOADED ===');
+            initEmojiGrid();
+            setupMessageInput();
+            loadUserProfile();
+            initializeVideoCallHub();
+            loadUnreadMessagesCount();
+
+            // Start SignalR connection immediately on page load
+            setupSignalRRealTimeHandlers();
+
+            if (currentReceiverId && currentReceiverType) {
+                if (currentReceiverType === 'user') {
+                    const userItem = document.querySelector(`.user-item[data-user-id="${currentReceiverId}"]`);
+                    if (userItem) {
+                        const userName = userItem.getAttribute('data-user-name');
+                        const userPhoto = userItem.getAttribute('data-user-photo');
+                        updateUserChatHeader(userName, userPhoto);
+                    }
+                    initializeUserChat(currentReceiverId);
+                } else if (currentReceiverType === 'group') {
+                    const groupItem = document.querySelector(`.user-item[data-group-id="${currentReceiverId}"]`);
+                    if (groupItem) {
+                        const groupName = groupItem.getAttribute('data-group-name');
+                        updateGroupChatHeader(groupName, '');
+                    }
+                    initializeGroupChat(currentReceiverId);
+                }
+            }
+
+            filterChats();
+            checkMediaDevices();
+            sortChatList();
+            setupLongPress();
+        });
+
+        // ========================================
+        // SIGNALR REAL-TIME EVENT HANDLERS
+        // ========================================
+        function setupSignalRRealTimeHandlers() {
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl('/chatHub')
+                .withAutomaticReconnect()
+                .configureLogging(signalR.LogLevel.Information)
+                .build();
+
+            setupSignalRDeleteHandlers(connection);
+
+            connection.start()
+                .then(() => {
+                    console.log('✅ SignalR connected');
+                    signalRConnection = connection;
+
+                    // Join own user group to receive reflected sent messages
+                    connection.invoke('JoinUserChat', '@Model.UserId')
+                        .catch(err => console.error('JoinUserChat error:', err));
+
+                    // Join chat list group for unread count updates
+                    connection.invoke('JoinChatList', '@Model.UserId')
+                        .catch(err => console.error('JoinChatList error:', err));
+
+                    // If a group chat is pre-selected, join it
+                    if (currentReceiverType === 'group' && currentReceiverId) {
+                        connection.invoke('JoinGroup', currentReceiverId)
+                            .catch(err => console.error('JoinGroup error:', err));
+                    }
+                })
+                .catch(err => {
+                    console.error('❌ SignalR connection error:', err);
+                    setTimeout(setupSignalRRealTimeHandlers, 5000);
+                });
+
+                   // ── Individual message handler ──
+        connection.on('ReceiveMessage', (data) => {
+            console.log('📨 Real-time message received:', data);
+
+            const myId = '@Model.UserId';
+            const senderIdStr = String(data.senderId);
+            const receiverIdStr = data.receiverId ? String(data.receiverId) : null;
+            const currentReceiverIdStr = String(currentReceiverId);
+
+            // DUPLICATE CHECK FIRST - before anything else
+            if (data.messageId) {
+                const existing = document.querySelector(`[data-message-id="${data.messageId}"]`);
+                if (existing) {
+                    console.log('⚠️ Duplicate skipped:', data.messageId);
+                    return;
+                }
+            }
+
+            const isIncoming = (senderIdStr === currentReceiverIdStr && currentReceiverType === 'user');
+            const isOwnReflected = (senderIdStr === myId && receiverIdStr === currentReceiverIdStr && currentReceiverType === 'user');
+
+            if (isIncoming || isOwnReflected) {
+                addMessageToUI(data);
+                if (isIncoming) markMessagesAsRead();
+                const chatPartnerId = senderIdStr === myId ? receiverIdStr : senderIdStr;
+                if (chatPartnerId) moveChatToTop(chatPartnerId, 'user');
+            } else {
+                if (senderIdStr !== myId) {
+                    updateUnreadDotsRealTime(senderIdStr, 'user');
+                    moveChatToTop(senderIdStr, 'user');
+                } else if (receiverIdStr) {
+                    moveChatToTop(receiverIdStr, 'user');
+                }
+            }
+        });
+
+                   // ── Group message handler ──
+        connection.on('ReceiveGroupMessage', (data) => {
+            console.log('📨 Real-time GROUP message received:', data);
+            const incomingGroupId = data.groupId ? String(data.groupId) : '';
+            const myId = '@Model.UserId';
+
+            // DUPLICATE CHECK FIRST
+            if (data.messageId) {
+                const existing = document.querySelector(`[data-message-id="${data.messageId}"]`);
+                if (existing) {
+                    console.log('⚠️ Duplicate group msg skipped:', data.messageId);
+                    return;
+                }
+            }
+
+            if (incomingGroupId === String(currentReceiverId) && currentReceiverType === 'group') {
+                addGroupMessageToUI(data);
+                if (String(data.senderId) !== myId) {
+                    markMessagesAsRead();
+                }
+            } else {
+                if (String(data.senderId) !== myId) {
+                    updateUnreadDotsRealTime(incomingGroupId, 'group');
+                }
+            }
+            moveChatToTop(incomingGroupId, 'group');
+        });
+
+            connection.on('ProfileUpdated', (data) => {
+                updateUserProfileInList(data.userId, data.fullName, data.photoBase64);
+                if (currentReceiverId === data.userId && currentReceiverType === 'user') {
+                    updateUserChatHeader(data.fullName, data.photoBase64);
+                }
+                if (data.userId === '@Model.UserId') {
+                    document.querySelector('.welcome-text').textContent = `Welcome ${data.fullName} !`;
+                    const profileBtn = document.querySelector('.profile-btn');
+                    if (data.photoBase64) {
+                        const img = profileBtn.querySelector('img') || document.createElement('img');
+                        img.className = 'profile-btn-image';
+                        img.src = 'data:image/jpeg;base64,' + data.photoBase64;
+                        img.alt = 'Profile';
+                        const placeholder = profileBtn.querySelector('.profile-btn-placeholder');
+                        if (placeholder) profileBtn.removeChild(placeholder);
+                        if (!profileBtn.querySelector('img')) profileBtn.appendChild(img);
+                    }
+                }
+            });
+
+            connection.on('GroupUpdated', (data) => {
+                updateGroupInList(data.groupId, data.groupName, data.groupImageBase64);
+                if (currentReceiverId === data.groupId.toString() && currentReceiverType === 'group') {
+                    updateGroupChatHeader(data.groupName, data.groupImageBase64);
+                }
+            });
+
+            connection.on('GroupCreated', () => refreshChatList());
+            connection.on('GroupMemberAdded', (data) => {
+                if (currentReceiverId === data.groupId.toString() && currentReceiverType === 'group') loadGroupMembers();
+            });
+            connection.on('GroupMemberRemoved', (data) => {
+                if (data.memberId === '@Model.UserId' && currentReceiverId === data.groupId.toString()) {
+                    resetChatUI();
+                } else if (currentReceiverId === data.groupId.toString() && currentReceiverType === 'group') {
+                    loadGroupMembers();
+                }
+            });
+            connection.on('UpdateChatList', () => refreshChatList());
+            connection.on('UpdateUnreadCounts', () => loadUnreadMessagesCount());
+            connection.on('UserTyping', (userId, isTyping) => {
+                if (currentReceiverId === userId && currentReceiverType === 'user') showTypingIndicator(userId, isTyping);
+            });
+            connection.on('UserOnlineStatus', (userId, isOnline) => updateUserOnlineStatus(userId, isOnline));
+
+            connection.onreconnecting(() => console.log('🔄 SignalR reconnecting...'));
+            connection.onreconnected(() => {
+                console.log('✅ SignalR reconnected');
+                signalRConnection = connection;
+                connection.invoke('JoinUserChat', '@Model.UserId');
+                connection.invoke('JoinChatList', '@Model.UserId');
+                if (currentReceiverType === 'group' && currentReceiverId) {
+                    connection.invoke('JoinGroup', currentReceiverId);
+                }
+            });
+
+            return connection;
+        }
+
+        // ========================================
+        // ADD MESSAGE TO UI (INDIVIDUAL) ← NEW
+        // ========================================
+        function addMessageToUI(data) {
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+
+            const noMsg = chatMessages.querySelector('.no-messages');
+            if (noMsg) noMsg.remove();
+
+            const isCurrentUser = data.senderId === '@Model.UserId';
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isCurrentUser ? 'sent' : 'received'}`;
+            messageDiv.setAttribute('data-message-id', data.messageId || '');
+
+            const time = new Date(data.sentAt).toLocaleTimeString('en-US', {
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+
+            let messageContent = buildMessageContent(data);
+
+            messageDiv.innerHTML = `
+                <div class="message-bubble" style="position:relative;">
+                    ${messageContent}
+                    <div class="message-time">${time}</div>
+                </div>`;
+
+            if (isCurrentUser) attachDeleteButton(messageDiv, data.messageId);
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom(true);
+        }
+
+        // ========================================
+        // ADD GROUP MESSAGE TO UI ← NEW
+        // ========================================
+        function addGroupMessageToUI(data) {
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+
+            const noMsg = chatMessages.querySelector('.no-messages');
+            if (noMsg) noMsg.remove();
+
+            const isCurrentUser = data.senderId === '@Model.UserId';
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isCurrentUser ? 'sent' : 'received'}`;
+            messageDiv.setAttribute('data-message-id', data.messageId || '');
+
+            // Right-click context menu
+            messageDiv.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                showMessageOptions(this, data.messageId);
+            });
+
+            const time = new Date(data.sentAt).toLocaleTimeString('en-US', {
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+
+            const senderLabel = isCurrentUser ? 'You' : (data.senderName || 'Unknown');
+            const senderClass = isCurrentUser ? 'sent-sender' : 'received-sender';
+            let messageContent = buildMessageContent(data);
+
+            messageDiv.innerHTML = `
+                <div class="message-bubble" style="position:relative;">
+                    <div class="message-sender ${senderClass}">${senderLabel}</div>
+                    ${messageContent}
+                    <div class="message-time">${time}</div>
+                </div>`;
+
+            if (isCurrentUser) attachDeleteButton(messageDiv, data.messageId);
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom(true);
+        }
+
+        // ========================================
+        // SHARED HELPERS FOR MESSAGE RENDERING
+        // ========================================
+        function buildMessageContent(data) {
+            const filePath = data.filePath || data.imagePath || null;
+            const fileName = data.fileOriginalName || data.fileName || '';
+
+            if (filePath) {
+                const isImage = data.isImage ||
+                    data.imagePath ||
+                    /\.(jpg|jpeg|png|gif|bmp|webp)$/i.test(filePath);
+
+                if (isImage) {
+                    return `
+                        <div class="image-message-container">
+                            <div class="image-message" onclick="openImageModal('${filePath}')">
+                                <img src="${filePath}" alt="${fileName || 'Image'}"
+                                     style="max-width:300px;max-height:300px;border-radius:8px;" />
+                            </div>
+                        </div>`;
+                } else {
+                    const ext = fileName.split('.').pop()?.toLowerCase() || '';
+                    let fileIcon = '📎';
+                    if (ext === 'pdf') fileIcon = '📕';
+                    else if (['doc','docx'].includes(ext)) fileIcon = '📄';
+                    else if (['xls','xlsx'].includes(ext)) fileIcon = '📊';
+                    else if (['ppt','pptx'].includes(ext)) fileIcon = '📽️';
+                    else if (['txt','rtf'].includes(ext)) fileIcon = '📝';
+
+                    return `
+                        <div class="file-message">
+                            <div class="file-info">
+                                <div class="file-icon">${fileIcon}</div>
+                                <div>
+                                    <div class="file-name">${fileName || 'Download file'}</div>
+                                    <a href="${filePath}" class="file-download"
+                                       download="${fileName || 'file'}" target="_blank">Download</a>
+                                </div>
+                            </div>
+                        </div>`;
+                }
+            }
+
+            return `<div class="rich-text-message">${data.message || ''}</div>`;
+        }
+
+        function attachDeleteButton(messageDiv, messageId) {
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'message-delete-btn';
+            deleteBtn.innerHTML = '🗑️';
+            deleteBtn.title = 'Delete message';
+            deleteBtn.style.cssText = `
+                position:absolute;top:5px;right:5px;
+                background:rgba(0,0,0,0.7);color:white;border:none;
+                border-radius:50%;width:24px;height:24px;cursor:pointer;
+                display:none;align-items:center;justify-content:center;
+                font-size:12px;z-index:10;transition:all 0.3s ease;`;
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                deleteMessage(messageId, currentReceiverType, currentReceiverId);
+            };
+            messageDiv.addEventListener('mouseenter', () => deleteBtn.style.display = 'flex');
+            messageDiv.addEventListener('mouseleave', () => deleteBtn.style.display = 'none');
+            messageDiv.appendChild(deleteBtn);
+        }
+
+        // ========================================
+        // UI UPDATE FUNCTIONS
+        // ========================================
+        function updateUserProfileInList(userId, fullName, photoBase64) {
+            const userItem = document.querySelector(`.user-item[data-user-id="${userId}"]`);
+            if (!userItem) return;
+            const span = userItem.querySelector('.user-name');
+            if (span) span.textContent = fullName;
+            const photoEl = userItem.querySelector('.user-photo, .default-avatar');
+            if (photoEl && photoBase64) {
+                if (photoEl.classList.contains('default-avatar')) {
+                    const img = document.createElement('img');
+                    img.className = 'user-photo';
+                    img.src = 'data:image/jpeg;base64,' + photoBase64;
+                    img.alt = fullName;
+                    photoEl.replaceWith(img);
+                } else {
+                    photoEl.src = 'data:image/jpeg;base64,' + photoBase64;
+                }
+            }
+            userItem.setAttribute('data-user-name', fullName);
+            userItem.setAttribute('data-user-photo', photoBase64 || '');
+        }
+
+        function updateGroupInList(groupId, groupName, groupImageBase64) {
+            const groupItem = document.querySelector(`.user-item[data-group-id="${groupId}"]`);
+            if (!groupItem) return;
+            const span = groupItem.querySelector('.user-name');
+            if (span) span.textContent = groupName;
+            groupItem.setAttribute('data-group-name', groupName);
+            groupItem.setAttribute('data-group-photo', groupImageBase64 || '');
+        }
+
+        function updateUnreadDotsRealTime(chatId, chatType) {
+            const chatKey = chatType === 'user' ? `user_${chatId}` : `group_${chatId}`;
+            if (!unreadMessages[chatKey]) unreadMessages[chatKey] = 0;
+            unreadMessages[chatKey]++;
+            updateUnreadDots();
+            if (!(currentReceiverId === chatId && currentReceiverType === chatType)) {
+                playNotificationSound();
+            }
+        }
+
+        function showTypingIndicator(userId, isTyping) {
+            let indicator = document.getElementById('typingIndicator');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.id = 'typingIndicator';
+                indicator.className = 'typing-indicator';
+                indicator.textContent = 'Typing...';
+                document.getElementById('chatMessages').appendChild(indicator);
+            }
+            indicator.style.display = isTyping ? 'block' : 'none';
+        }
+
+        function updateUserOnlineStatus(userId, isOnline) {
+            const userItem = document.querySelector(`.user-item[data-user-id="${userId}"]`);
+            if (!userItem) return;
+            let dot = userItem.querySelector('.online-indicator');
+            if (!dot) {
+                dot = document.createElement('div');
+                dot.className = 'online-indicator';
+                userItem.appendChild(dot);
+            }
+            dot.style.background = isOnline ? '#48bb78' : '#a0aec0';
+            dot.title = isOnline ? 'Online' : 'Offline';
+        }
+
+        function playNotificationSound() {
+            const audio = new Audio('/sounds/notification.mp3');
+            audio.play().catch(e => console.log('Cannot play notification sound:', e));
+        }
+
+        function refreshChatList() {
+            fetch('/UserDashboard/GetUpdatedChatList')
+                .then(r => r.json())
+                .then(data => { if (data.success) updateChatListUI(data.chats); })
+                .catch(err => console.error('Error refreshing chat list:', err));
+        }
+
+        function updateChatListUI(chats) {
+            const userList = document.getElementById('userList');
+            if (!userList) return;
+            userList.innerHTML = '';
+
+            if (!chats || chats.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'no-users';
+                li.textContent = 'No chats available';
+                userList.appendChild(li);
+                sortChatList(); filterChats(); return;
+            }
+
+            chats.forEach(chat => {
+                const li = document.createElement('li');
+                const isGroup = chat.chatType === 'group';
+                li.className = `user-item ${chat.isSelected ? 'active' : ''}`;
+                li.setAttribute('data-is-group', isGroup ? 'true' : 'false');
+
+                if (!isGroup) {
+                    li.setAttribute('data-user-id', chat.chatId);
+                    li.setAttribute('data-user-name', chat.chatName);
+                    li.setAttribute('data-user-photo', chat.photoBase64 || '');
+                    li.setAttribute('data-last-message-time', chat.lastMessageTime || '0001-01-01T00:00:00');
+                    li.onclick = () => selectUser(chat.chatId, chat.chatName, chat.photoBase64);
+                } else {
+                    li.setAttribute('data-group-id', chat.chatId);
+                    li.setAttribute('data-group-name', chat.chatName);
+                    li.setAttribute('data-group-photo', chat.photoBase64 || '');
+                    li.setAttribute('data-last-activity-time', chat.lastMessageTime || '0001-01-01T00:00:00');
+                    li.onclick = () => selectGroup(chat.chatId, chat.chatName, chat.photoBase64);
+                }
+
+                const initials = !isGroup
+                    ? chat.chatName.split(' ').map(n => n[0]).join('')
+                    : '👥';
+                const avatarHtml = chat.photoBase64
+                    ? `<img src="data:image/jpeg;base64,${chat.photoBase64}" alt="${chat.chatName}" class="user-photo">`
+                    : `<div class="default-avatar">${initials}</div>`;
+
+                const dot = chat.unreadCount > 0
+                    ? `<div class="unread-dot" title="${chat.unreadCount} unread"></div>` : '';
+
+                li.innerHTML = `${avatarHtml}<span class="user-name">${chat.chatName}</span>${dot}`;
+                userList.appendChild(li);
+            });
+
+            sortChatList(); filterChats();
+        }
+
+        function resetChatUI() {
+            currentReceiverId = '';
+            currentReceiverType = '';
+            document.getElementById('chatHeader').style.display = 'none';
+            document.getElementById('chatMessages').style.display = 'none';
+            document.getElementById('chatInputContainer').style.display = 'none';
+            document.getElementById('noChatSelected').style.display = 'flex';
+            document.querySelectorAll('.user-item').forEach(i => i.classList.remove('active'));
+        }
+
+        // ========================================
+        // VIDEO CALLING SYSTEM
+        // ========================================
+        function initializeVideoCallHub() {
+            videoCallHub = new signalR.HubConnectionBuilder()
+                .withUrl('/videoCallHub')
+                .withAutomaticReconnect()
+                .configureLogging(signalR.LogLevel.Information)
+                .build();
+            setupSignalRHandlers();
+            startSignalRConnection();
+        }
+
+        function startSignalRConnection() {
+            videoCallHub.start()
+                .then(() => console.log('✅ VideoCallHub connected'))
+                .catch(err => {
+                    console.error('❌ VideoCallHub error:', err);
+                    setTimeout(startSignalRConnection, 5000);
+                });
+        }
+
+        function setupSignalRHandlers() {
+            videoCallHub.on('ReceiveCallOffer', handleIncomingCall);
+            videoCallHub.on('CallAccepted', handleCallAccepted);
+            videoCallHub.on('CallRejected', handleCallRejected);
+            videoCallHub.on('CallCancelled', handleCallCancelled);
+            videoCallHub.on('CallEnded', handleCallEnded);
+            videoCallHub.on('ReceiveICECandidate', handleICECandidate);
+            videoCallHub.on('UserMediaStatus', handleMediaStatus);
+            videoCallHub.on('UserOffline', handleUserOffline);
+            videoCallHub.on('UserBusy', handleUserBusy);
+            videoCallHub.on('CallError', handleCallError);
+            videoCallHub.on('GroupCallUpdate', handleGroupCallUpdate);
+            videoCallHub.on('GroupCallEnded', handleGroupCallEnded);
+        }
+
+        let groupCallParticipants = new Map();
+
+        async function initiateVideoCall() {
+            try {
+                if (!currentReceiverId) { alert('Please select a user or group to call'); return; }
+                showVideoInterface();
+                showCallStatus('Starting call...');
+                localStream = await getLocalMediaStream();
+                if (!localStream) throw new Error('Failed to get local media');
+                document.getElementById('localVideo').srcObject = localStream;
+                currentCallId = generateCallId();
+                const userName = document.querySelector('.welcome-text')?.textContent?.replace('Welcome ','')?.replace('!','') || 'User';
+                const userPhoto = document.querySelector('.profile-btn-image')?.src || '';
+                if (currentReceiverType === 'user') {
+                    await initiateIndividualCall(userName, userPhoto);
+                } else if (currentReceiverType === 'group') {
+                    await initiateGroupCall(userName, userPhoto);
+                }
+            } catch (error) {
+                console.error('❌ Error initiating call:', error);
+                alert('Failed to start call: ' + error.message);
+                cleanupCall();
+            }
+        }
+
+        async function initiateGroupCall(userName, userPhoto) {
+            showCallStatus('Starting group call...');
+            const groupMembers = await getGroupMembers(currentReceiverId);
+            if (!groupMembers || groupMembers.length === 0) throw new Error('No members found in this group');
+            groupCallParticipants.clear();
+            groupMembers.forEach(member => {
+                if (member.userId !== '@Model.UserId') {
+                    groupCallParticipants.set(member.userId, { userId: member.userId, userName: member.fullName, userPhoto: member.photoBase64, connection: null, stream: null, hasJoined: false });
+                }
+            });
+            createPeerConnection();
+            localStream.getTracks().forEach(track => videoCallConnection.addTrack(track, localStream));
+            const offer = await videoCallConnection.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+            await videoCallConnection.setLocalDescription(offer);
+            await videoCallHub.invoke('StartGroupCall', currentReceiverId, {
+                callId: currentCallId, callerName: userName,
+                callerPhoto: userPhoto.includes('base64') ? userPhoto.split(',')[1] : '',
+                groupId: currentReceiverId,
+                groupName: document.getElementById('chatHeaderName')?.textContent || 'Group',
+                offer: { type: offer.type, sdp: offer.sdp },
+                participantIds: Array.from(groupCallParticipants.keys())
+            });
+            showCallStatus(`Group call started - inviting ${groupCallParticipants.size} participants`);
+        }
+
+        async function getGroupMembers(groupId) {
+            try {
+                const response = await fetch('/UserDashboard/GetGroupMembers?groupId=' + groupId);
+                const data = await response.json();
+                return data.success ? data.members : null;
+            } catch (error) { console.error('Error fetching group members:', error); return null; }
+        }
+
+        async function initiateIndividualCall(userName, userPhoto) {
+            showCallStatus('Calling...');
+            videoCallConnection = createPeerConnection();
+            if (localStream) localStream.getTracks().forEach(track => videoCallConnection.addTrack(track, localStream));
+            const offer = await videoCallConnection.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+            await videoCallConnection.setLocalDescription(offer);
+            await videoCallHub.invoke('SendCallOffer', currentReceiverId, {
+                callId: currentCallId, callerName: userName,
+                callerPhoto: userPhoto.includes('base64') ? userPhoto.split(',')[1] : '',
+                offer: { type: offer.type, sdp: offer.sdp }, isGroupCall: false
+            });
+        }
+
+        async function checkMediaDevices() {
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                devices.forEach(d => console.log(`${d.kind}: ${d.label}`));
+            } catch (error) { console.error('Error checking media devices:', error); }
+        }
+
+        async function handleIncomingCall(callData) {
+            try {
+                incomingCallData = callData;
+                if (callData.isGroupCall) showIncomingGroupCallModal(callData);
+                else showIncomingCallModal(callData);
+                playRingtone();
+            } catch (error) { console.error('❌ Error handling incoming call:', error); }
+        }
+
+        function showIncomingGroupCallModal(callData) {
+            const modal = document.getElementById('incomingCallModal');
+            document.getElementById('callerName').textContent = callData.groupName || 'Group Call';
+            const avatarContainer = document.getElementById('callerAvatarContainer');
+            const statusEl = modal.querySelector('.call-status');
+            if (statusEl) statusEl.textContent = `${callData.callerName} is starting a group call`;
+            if (callData.groupPhoto) {
+                avatarContainer.innerHTML = `<img src="data:image/jpeg;base64,${callData.groupPhoto}" class="caller-avatar" alt="${callData.groupName}">`;
+            } else if (callData.callerPhoto) {
+                avatarContainer.innerHTML = `<img src="data:image/jpeg;base64,${callData.callerPhoto}" class="caller-avatar" alt="${callData.callerName}">`;
+            } else {
+                const initials = (callData.groupName || 'GC').split(' ').map(n => n[0]).join('');
+                avatarContainer.innerHTML = `<div class="caller-avatar-placeholder">${initials}</div>`;
+            }
+            modal.style.display = 'block';
+        }
+
+        function showIncomingCallModal(callData) {
+            const modal = document.getElementById('incomingCallModal');
+            document.getElementById('callerName').textContent = callData.callerName;
+            const avatarContainer = document.getElementById('callerAvatarContainer');
+            if (callData.callerPhoto) {
+                avatarContainer.innerHTML = `<img src="data:image/jpeg;base64,${callData.callerPhoto}" class="caller-avatar" alt="${callData.callerName}">`;
+            } else {
+                const initials = callData.callerName.split(' ').map(n => n[0]).join('');
+                avatarContainer.innerHTML = `<div class="caller-avatar-placeholder">${initials}</div>`;
+            }
+            modal.style.display = 'block';
+        }
+
+        async function acceptIncomingCall() {
+            try {
+                stopRingtone();
+                document.getElementById('incomingCallModal').style.display = 'none';
+                showVideoInterface();
+                currentCallId = incomingCallData.callId;
+                localStream = await getLocalMediaStream();
+                if (!localStream) throw new Error('Failed to get local media');
+                document.getElementById('localVideo').srcObject = localStream;
+                if (incomingCallData.isGroupCall) await acceptGroupCall();
+                else await acceptIndividualCall();
+            } catch (error) {
+                console.error('❌ Error accepting call:', error);
+                alert('Failed to accept call: ' + error.message);
+                cleanupCall();
+            }
+        }
+
+        async function acceptGroupCall() {
+            createPeerConnection();
+            localStream.getTracks().forEach(track => videoCallConnection.addTrack(track, localStream));
+            await videoCallConnection.setRemoteDescription(new RTCSessionDescription(incomingCallData.offer));
+            const answer = await videoCallConnection.createAnswer();
+            await videoCallConnection.setLocalDescription(answer);
+            await videoCallHub.invoke('AcceptGroupCall', currentCallId, { type: answer.type, sdp: answer.sdp, participantId: '@Model.UserId' });
+            startCallTimer();
+        }
+
+        function handleGroupCallUpdate(data) {
+            switch (data.updateType) {
+                case 'participantJoined': handleParticipantJoined(data); break;
+                case 'participantLeft': handleParticipantLeft(data); break;
+                case 'callEnded': handleGroupCallEnded(data); break;
+            }
+        }
+
+        function handleParticipantJoined(data) { showCallStatus(`${data.participantName} joined the call`); updateGroupCallParticipantsUI(); }
+        function handleParticipantLeft(data) { showCallStatus(`${data.participantName} left the call`); updateGroupCallParticipantsUI(); }
+        function handleGroupCallEnded(data) { alert('Group call ended by host'); cleanupCall(); }
+
+        function updateGroupCallParticipantsUI() {
+            const count = groupCallParticipants.size;
+            const el = document.getElementById('callStatus');
+            if (el && count > 0) el.textContent = `Group call - ${count} participants`;
+        }
+
+        async function acceptIndividualCall() {
+            createPeerConnection();
+            localStream.getTracks().forEach(track => videoCallConnection.addTrack(track, localStream));
+            await videoCallConnection.setRemoteDescription(new RTCSessionDescription(incomingCallData.offer));
+            const answer = await videoCallConnection.createAnswer();
+            await videoCallConnection.setLocalDescription(answer);
+            await videoCallHub.invoke('AcceptCall', currentCallId, { type: answer.type, sdp: answer.sdp });
+            startCallTimer();
+        }
+
+        async function rejectIncomingCall() {
+            stopRingtone();
+            document.getElementById('incomingCallModal').style.display = 'none';
+            if (incomingCallData) {
+                await videoCallHub.invoke('RejectCall', incomingCallData.callId, 'Call declined');
+                incomingCallData = null;
+            }
+        }
+
+        let pressTimer;
+        function setupLongPress() {
+            const container = document.getElementById('chatMessages');
+            if (!container) return;
+            container.addEventListener('touchstart', function (e) {
+                const messageElement = e.target.closest('.message');
+                if (messageElement && messageElement.dataset.messageId) {
+                    pressTimer = setTimeout(() => {
+                        const messageId = messageElement.dataset.messageId;
+                        checkDeletePermission(messageId).then(canDelete => {
+                            if (canDelete) showMobileDeleteOptions(messageElement, messageId);
+                        });
+                    }, 500);
+                }
+            });
+            container.addEventListener('touchend', () => clearTimeout(pressTimer));
+            container.addEventListener('touchmove', () => clearTimeout(pressTimer));
+        }
+
+        function showMobileDeleteOptions(messageElement, messageId) {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1999;`;
+            const menu = document.createElement('div');
+            menu.style.cssText = `position:fixed;bottom:0;left:0;right:0;background:white;padding:20px;border-top-left-radius:20px;border-top-right-radius:20px;box-shadow:0 -4px 20px rgba(0,0,0,0.15);z-index:2000;`;
+            menu.innerHTML = `
+                <h3 style="margin:0 0 15px 0;color:#2d3748;">Delete Message?</h3>
+                <p style="margin:0 0 20px 0;color:#718096;">This action cannot be undone.</p>
+                <div style="display:flex;gap:10px;">
+                    <button style="flex:1;padding:12px;border:1px solid #cbd5e0;border-radius:10px;background:white;color:#4a5568;font-weight:600;cursor:pointer;" onclick="this.closest('div').parentElement.remove();document.body.querySelector('div[style*=z-index:1999]')?.remove();">Cancel</button>
+                    <button style="flex:1;padding:12px;border:none;border-radius:10px;background:#f56565;color:white;font-weight:600;cursor:pointer;" onclick="deleteMessage('${messageId}',currentReceiverType,currentReceiverId);this.closest('div').parentElement.remove();document.body.querySelector('div[style*=z-index:1999]')?.remove();">Delete</button>
+                </div>`;
+            overlay.onclick = () => { menu.remove(); overlay.remove(); };
+            document.body.appendChild(overlay);
+            document.body.appendChild(menu);
+        }
+
+        async function handleCallAccepted(data) {
+            try {
+                hideCallStatus();
+                showVideoInterface();
+                document.getElementById('localVideo').srcObject = localStream;
+                await videoCallConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                startCallTimer();
+            } catch (error) { console.error('❌ Error handling call acceptance:', error); cleanupCall(); }
+        }
+
+        function createPeerConnection() {
+            videoCallConnection = new RTCPeerConnection(rtcConfiguration);
+            videoCallConnection.onicecandidate = (event) => {
+                if (event.candidate) {
+                    videoCallHub.invoke('SendICECandidate', currentCallId, {
+                        candidate: event.candidate.candidate,
+                        sdpMLineIndex: event.candidate.sdpMLineIndex,
+                        sdpMid: event.candidate.sdpMid
+                    });
+                }
+            };
+            videoCallConnection.oniceconnectionstatechange = () => console.log('🧊 ICE:', videoCallConnection.iceConnectionState);
+            videoCallConnection.onconnectionstatechange = () => {
+                const state = videoCallConnection.connectionState;
+                console.log('📡 Connection state:', state);
+                if (state === 'connected') hideCallStatus();
+                else if (state === 'disconnected' || state === 'failed') endVideoCall();
+            };
+            videoCallConnection.ontrack = (event) => {
+                if (event.streams && event.streams.length > 0) {
+                    document.getElementById('remoteVideo').srcObject = event.streams[0];
+                    document.getElementById('remoteNoVideoPlaceholder').style.display = 'none';
+                }
+            };
+            return videoCallConnection;
+        }
+
+        async function handleICECandidate(data) {
+            try {
+                if (videoCallConnection && data.candidate) {
+                    await videoCallConnection.addIceCandidate(new RTCIceCandidate({
+                        candidate: data.candidate, sdpMLineIndex: data.sdpMLineIndex, sdpMid: data.sdpMid
+                    }));
+                }
+            } catch (error) { console.error('❌ Error adding ICE candidate:', error); }
+        }
+
+        async function getLocalMediaStream() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user', frameRate: { ideal: 30 } },
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                });
+                return stream;
+            } catch (error) {
+                try { return await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); }
+                catch (e) { alert('Cannot access camera/microphone.'); return null; }
+            }
+        }
+
+        function toggleAudio() {
+            if (!localStream) return;
+            const track = localStream.getAudioTracks()[0];
+            if (track) {
+                isAudioMuted = !isAudioMuted;
+                track.enabled = !isAudioMuted;
+                const btn = document.getElementById('muteAudioBtn');
+                if (btn) { btn.textContent = isAudioMuted ? '🔇' : '🎤'; btn.classList.toggle('active', isAudioMuted); }
+                videoCallHub.invoke('SendMediaStatus', currentCallId, 'audio', !isAudioMuted);
+            }
+        }
+
+        function toggleVideo() {
+            if (!localStream) return;
+            const track = localStream.getVideoTracks()[0];
+            if (track) {
+                isVideoMuted = !isVideoMuted;
+                track.enabled = !isVideoMuted;
+                const btn = document.getElementById('muteVideoBtn');
+                if (btn) { btn.textContent = isVideoMuted ? '📷' : '📹'; btn.classList.toggle('active', isVideoMuted); }
+                const localVideo = document.getElementById('localVideo');
+                if (localVideo) localVideo.style.display = isVideoMuted ? 'none' : 'block';
+                videoCallHub.invoke('SendMediaStatus', currentCallId, 'video', !isVideoMuted);
+            }
+        }
+
+        async function toggleScreenShare() {
+            try {
+                if (!isScreenSharing) {
+                    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'always' }, audio: false });
+                    const screenTrack = screenStream.getVideoTracks()[0];
+                    const senders = videoCallConnection.getSenders();
+                    const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+                    if (videoSender) await videoSender.replaceTrack(screenTrack);
+                    document.getElementById('localVideo').srcObject = screenStream;
+                    screenTrack.onended = () => stopScreenShare();
+                    isScreenSharing = true;
+                } else {
+                    await stopScreenShare();
+                }
+            } catch (error) { if (error.name !== 'NotAllowedError') alert('Failed to share screen: ' + error.message); }
+        }
+
+        async function stopScreenShare() {
+            if (!screenStream) return;
+            screenStream.getTracks().forEach(t => t.stop());
+            if (localStream) {
+                const cameraTrack = localStream.getVideoTracks()[0];
+                if (cameraTrack) {
+                    const senders = videoCallConnection.getSenders();
+                    const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+                    if (videoSender && cameraTrack.readyState === 'live') await videoSender.replaceTrack(cameraTrack);
+                }
+                document.getElementById('localVideo').srcObject = localStream;
+            }
+            screenStream = null;
+            isScreenSharing = false;
+            const btn = document.getElementById('shareScreenBtn');
+            if (btn) { btn.classList.remove('active'); btn.textContent = '🖥️'; }
+        }
+
+        function handleMediaStatus(data) {
+            if (data.mediaType === 'video') {
+                const p = document.getElementById('remoteNoVideoPlaceholder');
+                if (p) p.style.display = data.enabled ? 'none' : 'block';
+            }
+        }
+
+        async function endVideoCall() {
+            try {
+                if (currentCallId) {
+                    if (currentReceiverType === 'group') await videoCallHub.invoke('EndGroupCall', currentCallId, currentReceiverId);
+                    else await videoCallHub.invoke('EndCall', currentCallId);
+                }
+                cleanupCall();
+            } catch (error) { cleanupCall(); }
+        }
+
+        function cleanupCall() {
+            stopCallTimer();
+            if (videoCallConnection) {
+                videoCallConnection.getSenders().forEach(s => { if (s.track) s.track.stop(); });
+                videoCallConnection.getReceivers().forEach(r => { if (r.track) r.track.stop(); });
+                videoCallConnection.close();
+                videoCallConnection = null;
+            }
+            if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+            if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+            const remoteVideo = document.getElementById('remoteVideo');
+            const localVideo = document.getElementById('localVideo');
+            if (remoteVideo) { remoteVideo.srcObject = null; remoteVideo.pause(); }
+            if (localVideo) { localVideo.srcObject = null; localVideo.pause(); }
+            remoteStream = null; currentCallId = null;
+            isAudioMuted = false; isVideoMuted = false; isScreenSharing = false;
+            if (groupCallParticipants) groupCallParticipants.clear();
+            hideVideoInterface();
+            document.getElementById('remoteNoVideoPlaceholder').style.display = 'block';
+        }
+
+        function handleCallRejected() { alert('Call was declined'); cleanupCall(); }
+        function handleCallCancelled() { stopRingtone(); document.getElementById('incomingCallModal').style.display = 'none'; incomingCallData = null; }
+        function handleCallEnded() { alert('Call ended'); cleanupCall(); }
+        function handleUserOffline() { alert('User is offline'); cleanupCall(); }
+        function handleUserBusy() { alert('User is busy on another call'); cleanupCall(); }
+        function handleCallError(message) { alert('Call error: ' + message); cleanupCall(); }
+        function showVideoInterface() { document.getElementById('videoCallInterface').style.display = 'block'; }
+        function hideVideoInterface() { document.getElementById('videoCallInterface').style.display = 'none'; }
+        function showCallStatus(msg) { const el = document.getElementById('callStatus'); if (el) { el.textContent = msg; el.style.display = 'block'; } }
+        function hideCallStatus() { const el = document.getElementById('callStatus'); if (el) el.style.display = 'none'; }
+        function startCallTimer() { callStartTime = Date.now(); callTimer = setInterval(updateCallTimer, 1000); }
+        function updateCallTimer() {
+            if (!callStartTime) return;
+            const elapsed = Math.floor((Date.now() - callStartTime) / 1000);
+            const mins = Math.floor(elapsed / 60), secs = elapsed % 60;
+            const el = document.getElementById('callTimer');
+            if (el) el.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        }
+        function stopCallTimer() { if (callTimer) { clearInterval(callTimer); callTimer = null; } callStartTime = null; }
+        function playRingtone() { const r = document.getElementById('ringtone'); if (r) r.play().catch(() => {}); }
+        function stopRingtone() { const r = document.getElementById('ringtone'); if (r) { r.pause(); r.currentTime = 0; } }
+        function generateCallId() { return 'call_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
+
+        function showGroupCallParticipants() { const el = document.getElementById('groupCallParticipants'); if (el) el.style.display = 'block'; }
+        function hideGroupCallParticipants() { const el = document.getElementById('groupCallParticipants'); if (el) el.style.display = 'none'; }
+
+        // ========================================
+        // CHAT FUNCTIONALITY
+        // ========================================
+        function selectUser(userId, userName, userPhotoBase64) {
+            saveUserListScroll();
+            stopAutoRefresh();
+            document.querySelectorAll('.user-item').forEach(i => i.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            const dot = event.currentTarget.querySelector('.unread-dot');
+            if (dot) dot.remove();
+            updateUserChatHeader(userName, userPhotoBase64);
+            initializeUserChat(userId);
+            addVideoCallButton();
+        }
+
+                       function selectGroup(groupId, groupName, groupPhotoBase64) {
+            console.log('🟢 selectGroup:', groupId, groupName);
+
+            saveUserListScroll();
+            stopAutoRefresh();
+
+            // Remove active from all
+            document.querySelectorAll('.user-item').forEach(i => i.classList.remove('active'));
+
+            // Find the item by group id and activate it
+            const groupItem = document.querySelector(`.user-item[data-group-id="${groupId}"]`);
+            if (groupItem) {
+                groupItem.classList.add('active');
+                const dot = groupItem.querySelector('.unread-dot');
+                if (dot) dot.remove();
+            }
+
+            updateGroupChatHeader(groupName, groupPhotoBase64 || '');
+            initializeGroupChat(groupId);
+        }
+
+        function addVideoCallButton() {
+            const chatHeader = document.getElementById('chatHeader');
+            if (!chatHeader) return;
+            const existing = document.getElementById('videoCallBtn');
+            if (existing) existing.remove();
+            if (currentReceiverId) {
+                const btn = document.createElement('button');
+                btn.id = 'videoCallBtn';
+                btn.className = 'video-call-btn';
+                btn.innerHTML = currentReceiverType === 'user' ? '📹 Video Call' : '👥 Group Video Call';
+                btn.onclick = initiateVideoCall;
+                chatHeader.appendChild(btn);
+            }
+        }
+
+        function initializeUserChat(userId) {
+            isUserScrolling = false; isAtBottom = true;
+            currentReceiverId = userId;
+            currentReceiverType = 'user';
+            document.getElementById('noChatSelected').style.display = 'none';
+            document.getElementById('chatHeader').style.display = 'flex';
+            document.getElementById('chatMessages').style.display = 'block';
+            document.getElementById('chatInputContainer').style.display = 'block';
+            document.getElementById('groupManagementButtons').style.display = 'none';
+            document.querySelectorAll('.user-item').forEach(i => i.classList.remove('active'));
+            const item = document.querySelector(`.user-item[data-user-id="${userId}"]`);
+            if (item) item.classList.add('active');
+            initializeScrollHandling();
+            markMessagesAsRead().then(() => {
+                loadMessages();
+                setTimeout(() => scrollToBottom(true), 100);
+                startAutoRefresh();
+            });
+            addVideoCallButton();
+
+            // JOIN SignalR group safely (connection may still be starting)
+            invokeWhenConnected('JoinUserChat', userId);
+        }
+
+                 function initializeGroupChat(groupId) {
+            console.log('🔵 initializeGroupChat:', groupId, typeof groupId);
+
+            isUserScrolling = false;
+            isAtBottom = true;
+            currentReceiverId = String(groupId);
+            currentReceiverType = 'group';
+
+            document.getElementById('noChatSelected').style.display = 'none';
+            document.getElementById('chatHeader').style.display = 'flex';
+            document.getElementById('chatMessages').style.display = 'block';
+            document.getElementById('chatInputContainer').style.display = 'block';
+            document.getElementById('groupManagementButtons').style.display = 'flex';
+
+            document.querySelectorAll('.user-item').forEach(i => i.classList.remove('active'));
+            const item = document.querySelector(`.user-item[data-group-id="${groupId}"]`);
+            if (item) item.classList.add('active');
+
+            initializeScrollHandling();
+
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '<div class="no-messages">Loading...</div>';
+
+            // Load messages with a slight delay to ensure state is set
+            setTimeout(() => {
+                console.log('🔵 Loading messages for group:', currentReceiverId);
+                loadMessages();
+                startAutoRefresh();
+            }, 100);
+
+            invokeWhenConnected('JoinGroup', String(groupId));
+            markMessagesAsRead();
+            addVideoCallButton();
+        }
+        // Helper: invoke a SignalR method when the connection is ready
+        function invokeWhenConnected(method, ...args) {
+            if (signalRConnection && signalRConnection.state === signalR.HubConnectionState.Connected) {
+                signalRConnection.invoke(method, ...args).catch(err => console.error(`${method} error:`, err));
+            } else {
+                // Retry until connected (max 10 seconds)
+                let attempts = 0;
+                const interval = setInterval(() => {
+                    attempts++;
+                    if (signalRConnection && signalRConnection.state === signalR.HubConnectionState.Connected) {
+                        clearInterval(interval);
+                        signalRConnection.invoke(method, ...args).catch(err => console.error(`${method} error:`, err));
+                    } else if (attempts > 20) {
+                        clearInterval(interval);
+                        console.warn(`❌ ${method} gave up waiting for SignalR connection.`);
+                    }
+                }, 500);
+            }
+        }
+
+        function updateUserChatHeader(userName, userPhotoBase64) {
+            document.getElementById('chatHeaderName').textContent = userName;
+            const el = document.getElementById('chatHeaderPhoto');
+            if (userPhotoBase64 && userPhotoBase64 !== '') {
+                el.className = 'chat-header-photo';
+                el.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = 'data:image/jpeg;base64,' + userPhotoBase64;
+                img.alt = userName;
+                img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;';
+                el.appendChild(img);
+            } else {
+                el.className = 'chat-header-default-avatar';
+                el.innerHTML = '';
+                el.textContent = userName.split(' ').map(n => n[0]).join('');
+            }
+        }
+
+        function updateGroupChatHeader(groupName, groupPhotoBase64) {
+            document.getElementById('chatHeaderName').textContent = groupName;
+            const el = document.getElementById('chatHeaderPhoto');
+            if (groupPhotoBase64 && groupPhotoBase64 !== '') {
+                el.className = 'chat-header-photo';
+                el.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = 'data:image/jpeg;base64,' + groupPhotoBase64;
+                img.alt = groupName;
+                img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;';
+                el.appendChild(img);
+            } else {
+                el.className = 'chat-header-default-avatar';
+                el.innerHTML = '';
+                el.textContent = '👥';
+            }
+        }
+
+                        function loadMessages() {
+            if (!currentReceiverId) return;
+
+            const url = currentReceiverType === 'user'
+                ? '/UserDashboard/GetMessages?otherUserId=' + currentReceiverId
+                : '/UserDashboard/GetGroupMessages?groupId=' + currentReceiverId;
+
+            console.log('📡 Fetching:', url); // ← ADD THIS
+
+            fetch(url)
+                .then(r => r.json())
+                .then(data => {
+                    console.log('📦 Result:', data.success,
+                               'count:', data.messages?.length); // ← ADD THIS
+                    if (data.success) {
+                        if (chatMessagesElement)
+                            scrollPositionBeforeUpdate = chatMessagesElement.scrollTop;
+                        updateChatMessages(data.messages);
+                        setTimeout(() => {
+                            if (isUserScrolling && !isAtBottom) {
+                                if (chatMessagesElement)
+                                    chatMessagesElement.scrollTop = scrollPositionBeforeUpdate;
+                            } else {
+                                scrollToBottom(true);
+                            }
+                        }, 10);
+                    }
+                })
+                .catch(err => console.error('❌ loadMessages error:', err));
+        }
+
+        function updateChatMessages(messages) {
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+            chatMessages.innerHTML = '';
+
+            if (messages.length === 0) {
+                chatMessages.innerHTML = '<div class="no-messages">No messages yet. Start a conversation!</div>';
+                return;
+            }
+
+            let currentDate = '';
+            messages.forEach(message => {
+                const messageDate = new Date(message.sentAt).toDateString();
+                if (messageDate !== currentDate) {
+                    currentDate = messageDate;
+                    const today = new Date().toDateString();
+                    const yesterday = new Date(Date.now() - 86400000).toDateString();
+                    let dateText = messageDate === today ? 'Today' : messageDate === yesterday ? 'Yesterday'
+                        : new Date(message.sentAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                    const dateDiv = document.createElement('div');
+                    dateDiv.className = 'date-divider';
+                    dateDiv.innerHTML = `<span class="date-divider-text">${dateText}</span>`;
+                    chatMessages.appendChild(dateDiv);
+                }
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${message.isCurrentUserSender ? 'sent' : 'received'}`;
+                messageDiv.setAttribute('data-message-id', message.messageId);
+                messageDiv.addEventListener('contextmenu', function (e) {
+                    e.preventDefault();
+                    showMessageOptions(this, message.messageId);
+                });
+
+                const time = new Date(message.sentAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+                        let senderHTML = '';
+        if (currentReceiverType === 'group') {
+            const senderLabel = message.isCurrentUserSender ? 'You' : (message.senderName || 'Unknown User');
+                    const senderClass = message.isCurrentUserSender ? 'sent-sender' : 'received-sender';
+                    senderHTML = `<div class="message-sender ${senderClass}">${senderLabel}</div>`;
+                }
+
+                const hasFile = message.hasFile || message.fileOriginalName || message.filePath || message.imagePath;
+                const filePath = message.filePath || message.imagePath || '';
+                const fileName = message.fileOriginalName || '';
+
+                let messageContent = '';
+                if (hasFile && filePath) {
+                    const ext = fileName.split('.').pop()?.toLowerCase() || '';
+                    const imageExts = ['jpg','jpeg','png','gif','bmp','webp'];
+                    const isImage = message.isImage || imageExts.includes(ext) || /\.(jpg|jpeg|png|gif|bmp|webp)$/i.test(filePath);
+                    if (isImage) {
+                        messageContent = `
+                            <div class="image-message-container">
+                                <div class="image-message" onclick="openImageModal('${filePath}')">
+                                    <img src="${filePath}" alt="${fileName || 'Image'}" style="max-width:300px;max-height:300px;border-radius:8px;" />
+                                </div>
+                            </div>`;
+                    } else {
+                        let icon = '📎';
+                        if (ext === 'pdf') icon = '📕';
+                        else if (['doc','docx'].includes(ext)) icon = '📄';
+                        else if (['xls','xlsx'].includes(ext)) icon = '📊';
+                        else if (['ppt','pptx'].includes(ext)) icon = '📽️';
+                        else if (['txt','rtf'].includes(ext)) icon = '📝';
+                        messageContent = `
+                            <div class="file-message">
+                                <div class="file-info">
+                                    <div class="file-icon">${icon}</div>
+                                    <div>
+                                        <div class="file-name">${fileName || 'Download file'}</div>
+                                        <a href="${filePath}" class="file-download" download="${fileName || 'file'}" target="_blank">Download</a>
+                                    </div>
+                                </div>
+                            </div>`;
+                    }
+                } else {
+                    messageContent = `<div class="rich-text-message">${message.messageText || ''}</div>`;
+                }
+
+                messageDiv.innerHTML = `
+                    <div class="message-bubble" style="position:relative;">
+                        ${senderHTML}
+                        ${messageContent}
+                        <div class="message-time">${time}</div>
+                    </div>`;
+
+                chatMessages.appendChild(messageDiv);
+
+                if (message.isCurrentUserSender) attachDeleteButton(messageDiv, message.messageId);
+            });f
+
+            setTimeout(() => chatMessages.scrollTop = chatMessages.scrollHeight, 0);
+        }
+
+        function setupSignalRDeleteHandlers(connection) {
+            connection.on('ReceiveMessageDeleted', (data) => {
+                const el = document.querySelector(`[data-message-id="${data.messageId}"]`);
+                if (el) { el.remove(); updateNoMessagesText(); }
+            });
+            connection.on('ReceiveGroupMessageDeleted', (data) => {
+                const el = document.querySelector(`[data-message-id="${data.messageId}"]`);
+                if (el) { el.remove(); updateNoMessagesText(); }
+            });
+        }
+
+        function updateNoMessagesText() {
+            const chatMessages = document.getElementById('chatMessages');
+            if (chatMessages && chatMessages.children.length === 0) {
+                chatMessages.innerHTML = '<div class="no-messages">No messages yet. Start a conversation!</div>';
+            }
+        }
+
+        function sendMessage() {
+            if (selectedFile) sendFile();
+            else sendTextMessage();
+        }
+
+                function sendTextMessage() {
+            const messageInput = document.getElementById('messageInput');
+            if (!messageInput) return;
+            let messageText = messageInput.innerHTML.trim();
+            if (!messageText || messageText === '<br>' || messageText === '<div><br></div>') return;
+            if (!currentReceiverId) return;
+
+            const sendBtn = document.getElementById('sendBtn');
+            if (sendBtn) sendBtn.disabled = true;
+
+            const capturedReceiverId = currentReceiverId;
+            const capturedReceiverType = currentReceiverType;
+
+            const url = capturedReceiverType === 'user'
+                ? '/UserDashboard/SendMessage'
+                : '/UserDashboard/SendGroupMessage';
+            const body = capturedReceiverType === 'user'
+                ? `receiverId=${capturedReceiverId}&messageText=${encodeURIComponent(messageText)}`
+                : `groupId=${capturedReceiverId}&messageText=${encodeURIComponent(messageText)}`;
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    messageInput.innerHTML = '';
+                    resetInputHeight();
+                    moveChatToTop(capturedReceiverId, capturedReceiverType);
+
+                    // ONLY reload for user chats - group chats handled by SignalR
+                    if (capturedReceiverType === 'user') {
+                        setTimeout(() => {
+                            if (currentReceiverId === capturedReceiverId &&
+                                currentReceiverType === capturedReceiverType) {
+                                loadMessages();
+                            }
+                        }, 400);
+                    }
+                } else {
+                    alert('Failed to send message: ' + data.message);
+                }
+                if (sendBtn) sendBtn.disabled = false;
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                if (sendBtn) sendBtn.disabled = false;
+            });
+        }
+
+        function sendFile() {
+            if (!selectedFile || !currentReceiverId) return;
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            if (currentReceiverType === 'user') formData.append('receiverId', currentReceiverId);
+            else formData.append('groupId', currentReceiverId);
+
+            const sendBtn = document.getElementById('sendBtn');
+            if (sendBtn) sendBtn.disabled = true;
+
+            const url = currentReceiverType === 'user' ? '/UserDashboard/SendFile' : '/UserDashboard/SendGroupFile';
+
+            fetch(url, { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        removeFile();
+                        moveChatToTop(currentReceiverId, currentReceiverType);
+                        shouldAutoScroll = true;
+                        loadMessages(); // files still reload since SignalR file data may be incomplete
+                    } else {
+                        alert('Failed to send file: ' + data.message);
+                    }
+                    if (sendBtn) sendBtn.disabled = false;
+                })
+                .catch(err => { console.error('Error:', err); if (sendBtn) sendBtn.disabled = false; });
+        }
+
+        function moveChatToTop(chatId, chatType) {
+            const userList = document.getElementById('userList');
+            if (!userList) return;
+            const selector = chatType === 'user' ? `.user-item[data-user-id="${chatId}"]` : `.user-item[data-group-id="${chatId}"]`;
+            const item = userList.querySelector(selector);
+            if (item) {
+                const now = new Date().toISOString();
+                item.setAttribute('data-last-message-time', now);
+                item.setAttribute('data-last-activity-time', now);
+                userList.insertBefore(item, userList.firstChild);
+            }
+        }
+
+        // ========================================
+        // MESSAGE INPUT & EDITOR
+        // ========================================
+        function setupMessageInput() {
+            const input = document.getElementById('messageInput');
+            if (!input) return;
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+            });
+            input.addEventListener('input', resetInputHeight);
+        }
+
+        function resetInputHeight() {
+            const input = document.getElementById('messageInput');
+            if (!input) return;
+            input.style.height = 'auto';
+            input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+        }
+
+        function toggleEditor() {
+            const toolbar = document.getElementById('editorToolbar');
+            const btn = document.getElementById('editorBtn');
+            isEditorActive = !isEditorActive;
+            if (toolbar) toolbar.classList.toggle('active', isEditorActive);
+            if (btn) btn.classList.toggle('active', isEditorActive);
+            if (isEmojiPickerActive) toggleEmojiPicker(false);
+            if (isEditorActive) { const input = document.getElementById('messageInput'); if (input) input.focus(); }
+        }
+
+        function formatText(command, value = null) {
+            const input = document.getElementById('messageInput');
+            if (!input) return;
+            input.focus();
+            try {
+                document.execCommand('styleWithCSS', false, true);
+                if (value) document.execCommand(command, false, value);
+                else document.execCommand(command, false, null);
+            } catch (e) { console.error('Error executing command:', e); }
+        }
+
+        function toggleEmojiPicker(forceClose = false) {
+            const picker = document.getElementById('emojiPicker');
+            if (forceClose || isEmojiPickerActive) { if (picker) picker.style.display = 'none'; isEmojiPickerActive = false; }
+            else { if (picker) { picker.style.display = 'block'; isEmojiPickerActive = true; } }
+        }
+
+        function insertEmoji(emoji) {
+            const input = document.getElementById('messageInput');
+            if (!input) return;
+            input.focus();
+            document.execCommand('insertText', false, emoji);
+            toggleEmojiPicker(true);
+        }
+
+        function initEmojiGrid() {
+            const grid = document.getElementById('emojiGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            emojis.forEach(emoji => {
+                const el = document.createElement('div');
+                el.className = 'emoji';
+                el.textContent = emoji;
+                el.onclick = () => insertEmoji(emoji);
+                grid.appendChild(el);
+            });
+        }
+
+        function handleFileSelect(input) {
+            if (input.files.length > 0) {
+                selectedFile = input.files[0];
+                const nameEl = document.getElementById('fileName');
+                const preview = document.getElementById('filePreview');
+                if (nameEl) nameEl.textContent = selectedFile.name;
+                if (preview) preview.style.display = 'block';
+            }
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            const fi = document.getElementById('fileInput');
+            const fp = document.getElementById('filePreview');
+            if (fi) fi.value = '';
+            if (fp) fp.style.display = 'none';
+        }
+
+        // ========================================
+        // UNREAD MESSAGES MANAGEMENT
+        // ========================================
+        function loadUnreadMessagesCount() {
+            return fetch('/UserDashboard/GetUnreadCounts')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        unreadMessages = {};
+                        data.unreadCounts.forEach(item => {
+                            unreadMessages[`${item.type}_${item.id}`] = item.count;
+                        });
+                        updateUnreadDots();
+                        return true;
+                    }
+                    return false;
+                })
+                .catch(() => false);
+        }
+
+        function updateUnreadDots() {
+            document.querySelectorAll('.unread-dot').forEach(d => d.remove());
+            Object.keys(unreadMessages).forEach(chatKey => {
+                const count = unreadMessages[chatKey];
+                if (count > 0) {
+                    const isGroup = chatKey.startsWith('group_');
+                    const chatId = chatKey.replace('user_', '').replace('group_', '');
+                    const item = isGroup
+                        ? document.querySelector(`.user-item[data-group-id="${chatId}"]`)
+                        : document.querySelector(`.user-item[data-user-id="${chatId}"]`);
+                    if (item && !item.classList.contains('active')) {
+                        if (!item.querySelector('.unread-dot')) {
+                            const dot = document.createElement('div');
+                            dot.className = 'unread-dot';
+                            dot.title = `${count} unread message${count > 1 ? 's' : ''}`;
+                            item.style.position = 'relative';
+                            item.appendChild(dot);
+                        }
+                    } else if (item && item.classList.contains('active')) {
+                        const dot = item.querySelector('.unread-dot');
+                        if (dot) dot.remove();
+                    }
+                }
+            });
+        }
+
+        function markMessagesAsRead() {
+            if (!currentReceiverId || isMarkingAsRead) return Promise.resolve(false);
+            isMarkingAsRead = true;
+
+            const active = document.querySelector('.user-item.active');
+            if (active) { const dot = active.querySelector('.unread-dot'); if (dot) dot.remove(); }
+
+            const url = currentReceiverType === 'user'
+                ? '/UserDashboard/MarkMessagesAsRead?otherUserId=' + currentReceiverId
+                : '/UserDashboard/MarkGroupMessagesAsRead?groupId=' + currentReceiverId;
+
+            return fetch(url, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        if (data.unreadMessages) {
+                            unreadMessages = data.unreadMessages;
+                        } else {
+                            const key = currentReceiverType === 'user' ? `user_${currentReceiverId}` : `group_${currentReceiverId}`;
+                            delete unreadMessages[key];
+                        }
+                        updateUnreadDots();
+                        setTimeout(() => loadUnreadMessagesCount(), 100);
+                    }
+                    isMarkingAsRead = false;
+                    return data.success;
+                })
+                .catch(() => { isMarkingAsRead = false; return false; });
+        }
+
+        // ========================================
+        // AUTO-REFRESH
+        // ========================================
+               function startAutoRefresh() {
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            loadUnreadMessagesCount(); // immediate first check
+            autoRefreshInterval = setInterval(() => {
+                loadUnreadMessagesCount();
+            }, 1500);
+        }
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) { clearInterval(autoRefreshInterval); autoRefreshInterval = null; }
+        }
+
+        // ========================================
+        // PROFILE MANAGEMENT
+        // ========================================
+        function openProfileModal() { document.getElementById('profileModal').style.display = 'block'; loadUserProfile(); }
+        function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; resetProfileForm(); }
+
+        function loadUserProfile() {
+            fetch('/UserDashboard/GetCurrentUserProfile')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('firstName').value = data.firstName;
+                        document.getElementById('lastName').value = data.lastName;
+                        const preview = document.getElementById('profileImagePreview');
+                        if (data.photoBase64) {
+                            preview.className = 'profile-image-preview';
+                            preview.src = 'data:image/jpeg;base64,' + data.photoBase64;
+                        } else {
+                            preview.className = 'profile-image-placeholder';
+                            preview.textContent = data.firstName[0] + data.lastName[0];
+                            preview.src = '';
+                        }
+                    }
+                });
+        }
+
+        function previewProfileImage(input) {
+            if (input.files && input.files[0]) {
+                profileImageFile = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const preview = document.getElementById('profileImagePreview');
+                    preview.className = 'profile-image-preview';
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(profileImageFile);
+            }
+        }
+
+        function updateProfile() {
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const saveBtn = document.getElementById('saveProfileBtn');
+            let isValid = true;
+            if (!firstName) { document.getElementById('firstNameError').textContent = 'First name is required'; document.getElementById('firstNameError').style.display = 'block'; isValid = false; } else { document.getElementById('firstNameError').style.display = 'none'; }
+            if (!lastName) { document.getElementById('lastNameError').textContent = 'Last name is required'; document.getElementById('lastNameError').style.display = 'block'; isValid = false; } else { document.getElementById('lastNameError').style.display = 'none'; }
+            if (!isValid) return;
+            saveBtn.disabled = true; saveBtn.textContent = 'Saving...';
+            const formData = new FormData();
+            formData.append('UserId', '@Model.UserId');
+            formData.append('FirstName', firstName);
+            formData.append('LastName', lastName);
+            if (profileImageFile) formData.append('ProfileImage', profileImageFile);
+            fetch('/UserDashboard/UpdateProfile', { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('profileSuccess').textContent = data.message;
+                        document.getElementById('profileSuccess').style.display = 'block';
+                        document.getElementById('profileError').style.display = 'none';
+                        document.querySelector('.welcome-text').textContent = 'Welcome ' + firstName + ' ' + lastName + '!';
+                        setTimeout(() => closeProfileModal(), 2000);
+                    } else {
+                        document.getElementById('profileError').textContent = data.message;
+                        document.getElementById('profileError').style.display = 'block';
+                        document.getElementById('profileSuccess').style.display = 'none';
+                    }
+                })
+                .finally(() => { saveBtn.disabled = false; saveBtn.textContent = 'Save Changes'; });
+        }
+
+        function resetProfileForm() {
+            ['firstNameError','lastNameError','profileSuccess','profileError'].forEach(id => document.getElementById(id).style.display = 'none');
+            profileImageFile = null;
+        }
+
+        // ========================================
+        // GROUP MANAGEMENT
+        // ========================================
+        function openCreateGroupModal() { document.getElementById('createGroupModal').style.display = 'block'; resetGroupForm(); }
+        function closeCreateGroupModal() { document.getElementById('createGroupModal').style.display = 'none'; resetGroupForm(); }
+
+        function previewGroupImage(input) {
+            if (input.files && input.files[0]) {
+                groupImageFile = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const preview = document.getElementById('groupImagePreview');
+                    preview.className = 'group-image-preview';
+                    preview.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                };
+                reader.readAsDataURL(groupImageFile);
+            }
+        }
+
+        function createGroupSubmit() {
+            const groupName = document.getElementById('groupName').value.trim();
+            const checkboxes = document.querySelectorAll('.member-checkbox:checked');
+            const createBtn = document.getElementById('createGroupBtn');
+            let isValid = true;
+            if (!groupName) { document.getElementById('groupNameError').textContent = 'Group name is required'; document.getElementById('groupNameError').style.display = 'block'; isValid = false; } else { document.getElementById('groupNameError').style.display = 'none'; }
+            if (checkboxes.length === 0) { document.getElementById('membersError').textContent = 'Please select at least one member'; document.getElementById('membersError').style.display = 'block'; isValid = false; } else { document.getElementById('membersError').style.display = 'none'; }
+            if (!isValid) return;
+            createBtn.disabled = true; createBtn.textContent = 'Creating...';
+            const formData = new FormData();
+            formData.append('GroupName', groupName);
+            checkboxes.forEach(cb => formData.append('SelectedMembers', cb.value));
+            if (groupImageFile) formData.append('GroupImage', groupImageFile);
+            fetch('/UserDashboard/CreateGroup', { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('groupSuccess').textContent = data.message;
+                        document.getElementById('groupSuccess').style.display = 'block';
+                        document.getElementById('groupError').style.display = 'none';
+                        fetch('/UserDashboard/GetUpdatedChatList').then(r => r.json()).then(chatData => {
+                            if (chatData.success) updateChatListUI(chatData.chats);
+                            setTimeout(() => { closeCreateGroupModal(); resetGroupForm(); }, 800);
+                        }).catch(() => setTimeout(() => { closeCreateGroupModal(); resetGroupForm(); }, 800));
+                    } else {
+                        document.getElementById('groupError').textContent = data.message;
+                        document.getElementById('groupError').style.display = 'block';
+                        document.getElementById('groupSuccess').style.display = 'none';
+                    }
+                })
+                .finally(() => { createBtn.disabled = false; createBtn.textContent = 'Create Group'; });
+        }
+
+        function resetGroupForm() {
+            document.getElementById('groupName').value = '';
+            document.querySelectorAll('.member-checkbox').forEach(cb => cb.checked = false);
+            ['groupNameError','membersError','groupSuccess','groupError'].forEach(id => document.getElementById(id).style.display = 'none');
+            groupImageFile = null;
+            const preview = document.getElementById('groupImagePreview');
+            preview.className = 'group-image-placeholder';
+            preview.innerHTML = '👥';
+        }
+
+        function handleChatHeaderClick() { if (currentReceiverType === 'group') openEditGroupModal(); }
+
+        function openEditGroupModal() {
+            if (currentReceiverType !== 'group') return;
+            const groupItem = document.querySelector(`.user-item[data-group-id="${currentReceiverId}"]`);
+            if (groupItem) {
+                document.getElementById('editGroupName').value = groupItem.getAttribute('data-group-name');
+                const photo = groupItem.getAttribute('data-group-photo');
+                const preview = document.getElementById('editGroupImagePreview');
+                if (photo && photo !== '') {
+                    preview.className = 'edit-group-image-preview';
+                    preview.innerHTML = `<img src="data:image/jpeg;base64,${photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                } else {
+                    preview.className = 'edit-group-image-placeholder';
+                    preview.innerHTML = '👥';
+                }
+            }
+            document.getElementById('editGroupModal').style.display = 'block';
+            resetEditGroupForm();
+        }
+
+        function closeEditGroupModal() { document.getElementById('editGroupModal').style.display = 'none'; resetEditGroupForm(); }
+
+        function previewEditGroupImage(input) {
+            if (input.files && input.files[0]) {
+                editGroupImageFile = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const preview = document.getElementById('editGroupImagePreview');
+                    preview.className = 'edit-group-image-preview';
+                    preview.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                };
+                reader.readAsDataURL(editGroupImageFile);
+            }
+        }
+
+        function updateGroup() {
+            const groupName = document.getElementById('editGroupName').value.trim();
+            const updateBtn = document.getElementById('updateGroupBtn');
+            if (!groupName) { document.getElementById('editGroupNameError').textContent = 'Group name is required'; document.getElementById('editGroupNameError').style.display = 'block'; return; }
+            document.getElementById('editGroupNameError').style.display = 'none';
+            updateBtn.disabled = true; updateBtn.textContent = 'Updating...';
+            const formData = new FormData();
+            formData.append('GroupId', currentReceiverId);
+            formData.append('GroupName', groupName);
+            if (editGroupImageFile) formData.append('GroupImage', editGroupImageFile);
+            fetch('/UserDashboard/UpdateGroup', { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('editGroupSuccess').textContent = data.message;
+                        document.getElementById('editGroupSuccess').style.display = 'block';
+                        document.getElementById('editGroupError').style.display = 'none';
+                        const groupItem = document.querySelector(`.user-item[data-group-id="${currentReceiverId}"]`);
+                        if (groupItem) {
+                            groupItem.setAttribute('data-group-name', groupName);
+                            const span = groupItem.querySelector('.user-name');
+                            if (span) span.textContent = groupName;
+                            updateGroupChatHeader(groupName, data.groupImageBase64 || groupItem.getAttribute('data-group-photo'));
+                            if (editGroupImageFile) groupItem.setAttribute('data-group-photo', data.groupImageBase64);
+                        }
+                        setTimeout(() => closeEditGroupModal(), 1000);
+                    } else {
+                        document.getElementById('editGroupError').textContent = data.message;
+                        document.getElementById('editGroupError').style.display = 'block';
+                        document.getElementById('editGroupSuccess').style.display = 'none';
+                    }
+                })
+                .finally(() => { updateBtn.disabled = false; updateBtn.textContent = 'Update Group'; });
+        }
+
+        function resetEditGroupForm() {
+            ['editGroupNameError','editGroupSuccess','editGroupError'].forEach(id => document.getElementById(id).style.display = 'none');
+            editGroupImageFile = null;
+        }
+
+        function openViewMembersModal() { if (currentReceiverType !== 'group') return; document.getElementById('viewMembersModal').style.display = 'block'; loadGroupMembers(); }
+        function closeViewMembersModal() { document.getElementById('viewMembersModal').style.display = 'none'; }
+
+        function loadGroupMembers() {
+            if (!currentReceiverId) return;
+            fetch('/UserDashboard/GetGroupMembers?groupId=' + currentReceiverId)
+                .then(r => r.json())
+                .then(data => {
+                    const list = document.getElementById('viewMembersList');
+                    if (data.success && data.members.length > 0) {
+                        list.innerHTML = '';
+                        data.members.forEach(member => {
+                            const item = document.createElement('div');
+                            item.className = 'member-item';
+                            const avatar = member.photoBase64
+                                ? `<img src="data:image/jpeg;base64,${member.photoBase64}" alt="${member.fullName}" class="member-avatar">`
+                                : `<div class="member-default-avatar">${member.firstName[0]}${member.lastName[0]}</div>`;
+                            item.innerHTML = `${avatar}<div class="member-info"><div class="member-name">${member.fullName}</div><div class="member-email">${member.email}</div></div>${member.canRemove ? `<button class="remove-member-btn" onclick="removeMemberFromGroup('${member.email}')">Remove</button>` : ''}`;
+                            list.appendChild(item);
+                        });
+                    } else {
+                        list.innerHTML = '<div class="no-members-message">No members found</div>';
+                    }
+                });
+        }
+
+        function removeMemberFromGroup(memberEmail) {
+            if (!confirm('Are you sure you want to remove this member?')) return;
+            fetch('/UserDashboard/RemoveMemberFromGroup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `groupId=${currentReceiverId}&memberEmail=${encodeURIComponent(memberEmail)}`
+            }).then(r => r.json()).then(data => {
+                if (data.success) loadGroupMembers();
+                else alert('Failed to remove member: ' + data.message);
+            });
+        }
+
+        function openAddMembersModal() { if (currentReceiverType !== 'group') return; document.getElementById('addMembersModal').style.display = 'block'; loadAvailableMembers(); }
+        function closeAddMembersModal() { document.getElementById('addMembersModal').style.display = 'none'; resetAddMembersForm(); }
+
+        function loadAvailableMembers() {
+            if (!currentReceiverId) return;
+            fetch('/UserDashboard/GetAvailableMembers?groupId=' + currentReceiverId)
+                .then(r => r.json())
+                .then(data => {
+                    const list = document.getElementById('availableMembersList');
+                    if (data.success && data.availableMembers.length > 0) {
+                        list.innerHTML = '';
+                        selectedMembersToAdd = [];
+                        data.availableMembers.forEach(member => {
+                            const item = document.createElement('div');
+                            item.className = 'available-member-item';
+                            item.setAttribute('data-email', member.email);
+                            const avatar = member.photoBase64
+                                ? `<img src="data:image/jpeg;base64,${member.photoBase64}" alt="${member.fullName}" class="member-avatar">`
+                                : `<div class="member-default-avatar">${member.firstName[0]}${member.lastName[0]}</div>`;
+                            item.innerHTML = `<input type="checkbox" class="member-checkbox" value="${member.email}" style="margin-right:10px;">${avatar}<div class="member-info"><div class="member-name">${member.fullName}</div><div class="member-email">${member.email}</div></div>`;
+                            item.addEventListener('click', function (e) {
+                                const cb = this.querySelector('.member-checkbox');
+                                if (e.target.type !== 'checkbox') cb.checked = !cb.checked;
+                                if (cb.checked) { this.classList.add('selected'); if (!selectedMembersToAdd.includes(member.email)) selectedMembersToAdd.push(member.email); }
+                                else { this.classList.remove('selected'); const idx = selectedMembersToAdd.indexOf(member.email); if (idx > -1) selectedMembersToAdd.splice(idx, 1); }
+                            });
+                            list.appendChild(item);
+                        });
+                    } else {
+                        list.innerHTML = '<div class="no-members-message">No available users to add</div>';
+                    }
+                });
+        }
+
+        function addMembersToGroup() {
+            if (selectedMembersToAdd.length === 0) { document.getElementById('addMembersError').textContent = 'Please select at least one member to add'; document.getElementById('addMembersError').style.display = 'block'; return; }
+            document.getElementById('addMembersError').style.display = 'none';
+            const btn = document.getElementById('addMembersBtn');
+            btn.disabled = true; btn.textContent = 'Adding...';
+            fetch('/UserDashboard/AddMembersToGroup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ groupId: currentReceiverId, memberEmails: selectedMembersToAdd }) })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) { document.getElementById('addMembersSuccess').textContent = data.message; document.getElementById('addMembersSuccess').style.display = 'block'; document.getElementById('addMembersError').style.display = 'none'; setTimeout(() => closeAddMembersModal(), 1000); }
+                    else { document.getElementById('addMembersError').textContent = data.message; document.getElementById('addMembersError').style.display = 'block'; document.getElementById('addMembersSuccess').style.display = 'none'; }
+                })
+                .finally(() => { btn.disabled = false; btn.textContent = 'Add Selected Members'; });
+        }
+
+        function resetAddMembersForm() {
+            ['addMembersError','addMembersSuccess'].forEach(id => document.getElementById(id).style.display = 'none');
+            selectedMembersToAdd = [];
+        }
+
+        // ========================================
+        // FILTER & SORTING
+        // ========================================
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            filterChats();
+        }
+
+        function filterChats() {
+            const items = document.querySelectorAll('.user-item');
+            let hasUsers = false, hasGroups = false;
+            items.forEach(item => {
+                const isGroup = item.getAttribute('data-is-group') === 'true';
+                if (currentFilter === 'all') { item.style.display = 'flex'; if (isGroup) hasGroups = true; else hasUsers = true; }
+                else if (currentFilter === 'person') { item.style.display = isGroup ? 'none' : 'flex'; if (!isGroup) hasUsers = true; }
+                else if (currentFilter === 'group') { item.style.display = isGroup ? 'flex' : 'none'; if (isGroup) hasGroups = true; }
+            });
+            const existing = document.getElementById('noResultsMessage');
+            if (existing) existing.remove();
+            const list = document.getElementById('userList');
+            if (currentFilter === 'group' && !hasGroups) { const li = document.createElement('li'); li.id = 'noResultsMessage'; li.className = 'no-users'; li.innerHTML = 'No groups found'; list.appendChild(li); }
+            else if (currentFilter === 'person' && !hasUsers) { const li = document.createElement('li'); li.id = 'noResultsMessage'; li.className = 'no-users'; li.innerHTML = 'No users found'; list.appendChild(li); }
+        }
+
+        function sortChatList() {
+            const userList = document.getElementById('userList');
+            if (!userList) return;
+            const items = Array.from(userList.querySelectorAll('.user-item'));
+            items.sort((a, b) => {
+                const tA = a.getAttribute('data-last-message-time') || a.getAttribute('data-last-activity-time') || '';
+                const tB = b.getAttribute('data-last-message-time') || b.getAttribute('data-last-activity-time') || '';
+                const dA = tA.startsWith('0001') ? new Date(0) : new Date(tA);
+                const dB = tB.startsWith('0001') ? new Date(0) : new Date(tB);
+                return dB - dA;
+            });
+            items.forEach(item => userList.appendChild(item));
+        }
+
+        // ========================================
+        // IMAGE MODAL
+        // ========================================
+        function openImageModal(src) {
+            document.getElementById('expandedImage').src = src;
+            document.getElementById('imageModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('imageModal').addEventListener('click', function (e) {
+            if (e.target === this) closeImageModal();
+        });
+
+        // ========================================
+        // SCROLL MANAGEMENT
+        // ========================================
+        let isUserScrolling = false;
+        let scrollPositionBeforeUpdate = 0;
+        let isAtBottom = true;
+        let chatMessagesElement = null;
+
+        function initializeScrollHandling() {
+            chatMessagesElement = document.getElementById('chatMessages');
+            if (!chatMessagesElement) return;
+            chatMessagesElement.addEventListener('scroll', function () {
+                const maxScroll = this.scrollHeight - this.clientHeight;
+                const distance = maxScroll - this.scrollTop;
+                isAtBottom = distance < 50;
+                isUserScrolling = !isAtBottom;
+            });
+            chatMessagesElement.addEventListener('scrollend', function () {
+                if (Math.abs((this.scrollHeight - this.clientHeight) - this.scrollTop) < 10) {
+                    isUserScrolling = false; isAtBottom = true;
+                }
+            });
+        }
+
+        function scrollToBottom(force = false) {
+            if (!chatMessagesElement || !chatMessagesElement.scrollHeight) return;
+            if (force || (!isUserScrolling && isAtBottom)) {
+                requestAnimationFrame(() => {
+                    chatMessagesElement.scrollTop = chatMessagesElement.scrollHeight;
+                    isAtBottom = true; isUserScrolling = false;
+                });
+            }
+        }
+
+        function saveUserListScroll() {
+            const section = document.querySelector('.user-list-section');
+            if (section) sessionStorage.setItem('userListScrollPosition', section.scrollTop.toString());
+        }
+
+        function restoreUserListScroll() {
+            const section = document.querySelector('.user-list-section');
+            const pos = sessionStorage.getItem('userListScrollPosition');
+            if (section && pos) setTimeout(() => section.scrollTop = parseInt(pos), 100);
+        }
+
+        // ========================================
+        // MESSAGE DELETE
+        // ========================================
+        function showMessageOptions(messageElement, messageId) {
+            const existing = document.querySelector('.message-options-menu');
+            if (existing) existing.remove();
+            checkDeletePermission(messageId, currentReceiverType).then(canDelete => {
+                if (!canDelete) return;
+                const menu = document.createElement('div');
+                menu.className = 'message-options-menu';
+                menu.style.cssText = `position:absolute;background:white;border:1px solid #ddd;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.1);z-index:1000;min-width:100px;padding:5px 0;`;
+                const deleteOpt = document.createElement('div');
+                deleteOpt.className = 'message-option delete';
+                deleteOpt.innerHTML = '<span>🗑️</span> Delete';
+                deleteOpt.style.cssText = `padding:8px 15px;cursor:pointer;color:#f56565;display:flex;align-items:center;gap:8px;`;
+                deleteOpt.onclick = (e) => { e.stopPropagation(); deleteMessage(messageId, currentReceiverType, currentReceiverId); menu.remove(); };
+                deleteOpt.onmouseenter = () => deleteOpt.style.background = '#fff5f5';
+                deleteOpt.onmouseleave = () => deleteOpt.style.background = 'white';
+                menu.appendChild(deleteOpt);
+                const rect = messageElement.getBoundingClientRect();
+                const isSent = messageElement.classList.contains('sent');
+                if (isSent) { menu.style.top = (rect.top + window.scrollY) + 'px'; menu.style.right = (window.innerWidth - rect.right + window.scrollX) + 'px'; }
+                else { menu.style.top = (rect.top + window.scrollY) + 'px'; menu.style.left = (rect.left + window.scrollX) + 'px'; }
+                document.body.appendChild(menu);
+                const closeMenu = (e) => { if (!menu.contains(e.target) && !messageElement.contains(e.target)) { menu.remove(); document.removeEventListener('click', closeMenu); } };
+                setTimeout(() => document.addEventListener('click', closeMenu), 10);
+            });
+        }
+
+        function checkDeletePermission(messageId, receiverType) {
+            return fetch(`/UserDashboard/CanDeleteMessage?messageId=${messageId}&receiverType=${receiverType}`)
+                .then(r => r.json())
+                .then(data => data.success && data.canDelete)
+                .catch(() => false);
+        }
+
+        function deleteMessage(messageId, receiverType, receiverId) {
+            if (!confirm('Are you sure you want to delete this message? This action cannot be undone.')) return;
+            fetch('/UserDashboard/DeleteMessage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `messageId=${messageId}&receiverType=${receiverType}&receiverId=${receiverId}`
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    const el = document.querySelector(`[data-message-id="${messageId}"]`);
+                    if (el) el.remove();
+                    updateNoMessagesText();
+                } else { alert('Failed to delete message: ' + data.message); }
+            }).catch(() => alert('An error occurred while deleting the message'));
+        }
+
+        // ========================================
+        // EVENT LISTENERS
+        // ========================================
+        document.addEventListener('click', function (e) {
+            const picker = document.getElementById('emojiPicker');
+            const btn = document.querySelector('.action-btn');
+            if (isEmojiPickerActive && picker && !picker.contains(e.target) && btn && !btn.contains(e.target)) toggleEmojiPicker(true);
+        });
+
+        window.addEventListener('click', function (event) {
+            const modals = { profileModal: closeProfileModal, createGroupModal: closeCreateGroupModal, editGroupModal: closeEditGroupModal, viewMembersModal: closeViewMembersModal, addMembersModal: closeAddMembersModal, incomingCallModal: rejectIncomingCall };
+            Object.keys(modals).forEach(id => { const modal = document.getElementById(id); if (event.target === modal) modals[id](); });
+        });
+
+        window.addEventListener('beforeunload', () => { saveUserListScroll(); stopAutoRefresh(); });
+        window.addEventListener('load', () => {
+            const chatMessages = document.getElementById('chatMessages');
+            if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+            // Note: SignalR is started in DOMContentLoaded above - do NOT call again here
+        });
+    </script>
+}
